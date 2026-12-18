@@ -4,7 +4,11 @@
 
 ## Быстрый запуск
 
-Откройте [dist/NOVA.html](dist/NOVA.html) в Chrome с поддержкой WebGL 2. Этот файл можно копировать отдельно. Модели, миниатюры, фон, шрифты и код загружаются из него. Интернет и локальный сервер не нужны.
+**[Скачать NOVA.html · v0.1.0-alpha](https://github.com/QAEnot/char_gen_ENT/releases/download/v0.1.0-alpha/NOVA.html)** · [Все выпуски](https://github.com/QAEnot/char_gen_ENT/releases)
+
+Откройте скачанный файл в Chrome с поддержкой WebGL 2. Модели, миниатюры, фоны, шрифты и код уже внутри. После скачивания интернет и локальный сервер не нужны.
+
+Чтобы попробовать готовую анимацию, скачайте [NOVA-run.json](https://github.com/QAEnot/char_gen_ENT/releases/download/v0.1.0-alpha/NOVA-run.json) и выберите в редакторе «Открыть → Загрузить из JSON».
 
 ## Работа с персонажем
 
