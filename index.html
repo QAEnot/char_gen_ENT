@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#13131e">
+  <link rel="icon" href="./nova.svg">
+  <title>NOVA — Редактор персонажа</title>
+</head>
+<body>
+  <header>
+    <div class="brand"><img alt="" src="./nova.svg">NOVA</div>
+    <span class="divider"></span>
+    <nav id="modes" role="tablist" aria-label="Режим работы"></nav>
+    <nav id="actions" aria-label="Действия с проектом"></nav>
+  </header>
+  <main>
+    <div id="stage">
+      <div class="sky"></div>
+      <div class="platform">
+        <div class="disc">
+          <div class="ticks"></div>
+          <div class="arc"></div>
+          <div class="marks"></div>
+        </div>
+      </div>
+      <canvas aria-label="3D-предпросмотр персонажа"></canvas>
+      <div id="loading">Загрузка модели…</div>
+      <div id="identity"><button id="rename"><span></span></button></div>
+      <div id="corner"></div>
+      <div id="tools"></div>
+      <div id="dock"></div>
+    </div>
+    <aside id="workspace" role="tabpanel" aria-labelledby="editor">
+      <nav id="tabs"></nav>
+      <div id="panel"></div>
+      <footer id="editorActions"></footer>
+      <footer id="motionActions" hidden></footer>
+    </aside>
+  </main>
+  <div id="notice" role="status"></div>
+  <dialog><div class="modal"></div></dialog>
+  <input hidden type="file" id="file" accept=".json,application/json">
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

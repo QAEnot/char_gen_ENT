@@ -1,0 +1,83 @@
+import assert from 'node:assert/strict'
+export default async function(p,fs){
+ p.setDefaultTimeout(6000)
+ const click=q=>p.click(q)
+ const pick=(key,id)=>click(`[data-key="${key}"][data-value="${id}"]`)
+ const rack=i=>click('[data-rack="'+i+'"]')
+ const tab=i=>click('[data-tab="'+i+'"]')
+ const shot=async n=>{
+   await p.waitForTimeout(330)
+   assert.ok(await p.evaluate(()=>Array.from(document.querySelectorAll('#panel img')).every(el=>el.naturalWidth>0)))
+   await p.screenshot({path:'/tmp/'+n+'.png'})
+ }
+ const save=async ext=>{
+   await click('#export')
+   const [file]=await Promise.all([p.waitForEvent('download',{timeout:15000}),click('#'+ext)])
+   return fs.readFileSync(await file.path())
+ }
+ await click('#bg')
+ await click('[data-scene="5"]')
+ await tab(2)
+ await pick('hair',5)
+ await shot('hair-ui')
+ await tab(3)
+ await pick('outfit',10)
+ await shot('wardrobe-ui')
+ await rack(1)
+ await pick('top',4)
+ await shot('tops-ui')
+ await rack(2)
+ await pick('bottom',6)
+ await shot('bottoms-ui')
+ await pick('bottomColor','#6dcbff')
+ await pick('cloth','#ff97b8')
+ await click('#undo')
+ await click('#redo')
+ const mixed=JSON.parse(await save('json'))
+ assert.deepEqual([mixed.outfit,mixed.bottom,mixed.hair,mixed.cloth,mixed.bottomColor],[9,6,5,'#ff97b8','#6dcbff'])
+ await rack(0)
+ await pick('outfit',1)
+ await tab(2)
+ await pick('hair',1)
+ await click('#open')
+ await p.setInputFiles('#file',{name:'mixed.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(mixed))})
+ await p.waitForSelector('dialog',{state:'hidden'})
+ await tab(3)
+ assert.match(await p.textContent('.rack small'),/Гибискус.*Деним/)
+ await rack(1)
+ await pick('top',7)
+ await rack(2)
+ await pick('bottom',1)
+ for(const ext of ['glb','animated']){
+   if(ext==='animated'){
+     await click('#animations')
+     await click('[data-clip="dance"]')
+     await p.waitForTimeout(300)
+     await click('#quickPlay')
+   }
+   const b=await save(ext)
+   const file=JSON.parse(b.slice(20,20+b.readUInt32LE(12)))
+   assert.ok(file.nodes.some(o=>o.name==='HairLocks'))
+   assert.ok(file.images.length>8)
+   if(ext==='animated')assert.ok(file.animations.length)
+   console.log(ext,file.meshes.length,file.images.length)
+ }
+ delete mixed.bottom
+ delete mixed.bottomColor
+ mixed.outfit=0
+ mixed.hair=0
+ await click('#open')
+ await p.setInputFiles('#file',{name:'legacy.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(mixed))})
+ await p.waitForSelector('dialog',{state:'hidden'})
+ await tab(3)
+ await rack(0)
+ assert.equal(await p.getAttribute('[data-key="outfit"][data-value="0"]','aria-pressed'),'true')
+ await p.setViewportSize({width:390,height:844})
+ await rack(2)
+ await pick('bottom',7)
+ await rack(1)
+ await pick('top',0)
+ await shot('wardrobe-phone')
+ assert.equal(await p.evaluate(()=>document.body.scrollWidth),390)
+ console.log('Wardrobe OK')
+}

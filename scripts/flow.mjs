@@ -1,0 +1,43 @@
+import assert from 'node:assert/strict'
+export default async function(p,fs){
+ const click=q=>p.click(q,{timeout:3500})
+ const output=()=>p.textContent('#out-height')
+ await click('#rename')
+ await p.fill('form input','Нова')
+ await click('form button')
+ await p.focus('[data-slider=height]')
+ await p.keyboard.press('End')
+ assert.equal(await output(),'205 см')
+ await click('#undo')
+ assert.equal(await output(),'168 см')
+ await click('#redo')
+ assert.equal(await output(),'205 см')
+ await click('#save')
+ await click('form button')
+ for(const ext of ['glb','png','json']){
+  await click('#export')
+  const [dl]=await Promise.all([p.waitForEvent('download',{timeout:15000}),click('#'+ext)])
+  await dl.saveAs('/tmp/nova.'+ext)
+  console.log(ext,fs.statSync('/tmp/nova.'+ext).size)
+ }
+ const b=fs.readFileSync('/tmp/nova.glb')
+ const glb=JSON.parse(b.slice(20,20+b.readUInt32LE(12)))
+ assert.ok(glb.meshes.length>10)
+ console.log(glb.images.length,glb.meshes.length)
+ await click('#random');await click('#open');await click('#saved button')
+ assert.equal(await output(),'205 см')
+ await click('#reset')
+ await click('#open')
+ await p.setInputFiles('#file','/tmp/nova.json')
+ await p.waitForTimeout(300)
+ assert.equal(await output(),'205 см')
+ for(let i=1;i<=5;i++){
+  await click('[data-tab="'+i+'"]')
+  await click('#panel [data-value="2"]')
+  await p.waitForTimeout(130)
+ }
+ await click('#expand')
+ await p.keyboard.press('Escape')
+ assert.ok(!await p.$('#stage.expanded'))
+ console.log('OK')
+}
