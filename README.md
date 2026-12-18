@@ -216,6 +216,8 @@
 
 Нужны Node.js 20 и npm. Выполните `npm ci`, затем `npm run dev`. Команда `npm run build` создаёт версию для веб-сервера в `dist/index.html` и автономный файл `dist/NOVA.html`.
 
+При отправке тега, начинающегося с `v`, [GitHub Actions](https://github.com/QAEnot/char_gen_ENT/actions/workflows/portable.yml) собирает архив `nova-portable` с редактором и двумя примерами. Только тег `v0.1.0-alpha` также публикует [первый предварительный выпуск](https://github.com/QAEnot/char_gen_ENT/releases/tag/v0.1.0-alpha). Для следующих версий можно проверить архив перед публикацией.
+
 Готовые GLB уже входят в проект. Для повторной конвертации сохраните пять исходных файлов из [каталога бета-моделей](https://github.com/madjin/vrm-samples/tree/master/vroid/beta) в отдельной папке и выполните `node scripts/prepare.mjs ПУТЬ_К_ПАПКЕ`. Скрипт проверяет поле лицензии в каждом VRM. Для повторного рендера миниатюр при запущенном сервере разработки выполните `node scripts/check.mjs thumbs`.
 
 Команда `node scripts/check.mjs flow portable` запускает в Chrome проверку автономной сборки с сохранением, экспортом и обратным импортом JSON. При запущенном сервере на порту 5173 доступны также `node scripts/check.mjs layout`, `node scripts/check.mjs extreme` и `node scripts/check.mjs mix`. Последняя проверяет экспортированный в предыдущем тесте GLB и комбинации компонентов. Тестовые снимки и файлы сохраняются в /tmp.
