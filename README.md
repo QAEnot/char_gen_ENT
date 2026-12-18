@@ -216,7 +216,9 @@
 
 Нужны Node.js 20 и npm. Выполните `npm ci`, затем `npm run dev`. Команда `npm run build` создаёт версию для веб-сервера в `dist/index.html` и автономный файл `dist/NOVA.html`.
 
-При отправке тега, начинающегося с `v`, [GitHub Actions](https://github.com/QAEnot/char_gen_ENT/actions/workflows/portable.yml) собирает архив `nova-portable` с редактором и двумя примерами. Только тег `v0.1.0-alpha` также публикует [первый предварительный выпуск](https://github.com/QAEnot/char_gen_ENT/releases/tag/v0.1.0-alpha). Для следующих версий можно проверить архив перед публикацией.
+При отправке тега, начинающегося с `v`, [GitHub Actions](https://github.com/QAEnot/char_gen_ENT/actions/workflows/portable.yml) собирает архив `nova-portable` с редактором и двумя примерами. Для следующих версий можно проверить архив перед публикацией.
+
+В [первом предварительном выпуске](https://github.com/QAEnot/char_gen_ENT/releases/tag/v0.1.0-alpha) файл `NOVA.html` соответствует тегу `v0.1.0-alpha+build.2`. После локальной сборки команда `node scripts/check.mjs release-example portable` открывает пример в Chrome без сети и проверяет, что воспроизведение началось.
 
 Готовые GLB уже входят в проект. Для повторной конвертации сохраните пять исходных файлов из [каталога бета-моделей](https://github.com/madjin/vrm-samples/tree/master/vroid/beta) в отдельной папке и выполните `node scripts/prepare.mjs ПУТЬ_К_ПАПКЕ`. Скрипт проверяет поле лицензии в каждом VRM. Для повторного рендера миниатюр при запущенном сервере разработки выполните `node scripts/check.mjs thumbs`.
 

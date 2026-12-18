@@ -52,7 +52,7 @@ export class Viewer {
     }).observe(stage)
     this.connect(canvas)
   }
-  async update(state){
+  async update(state,resume=false){
     if(await this.character.set(state)) {
       this.state=state
       if(this.motion?.id==='custom'){
@@ -64,6 +64,7 @@ export class Viewer {
       this.sample()
       this.draw()
       this.stage.classList.add('ready')
+      if(resume&&this.motion&&!this.playing)this.toggle()
     }
   }
   draw(){

@@ -168,8 +168,8 @@ function refresh(toTop=false){
   $('#rename span').textContent=state.name
   updateButtons()
 }
-function render(){
-  view.update(previewState()).catch(e=>{
+function render(resume=false){
+  view.update(previewState(),resume).catch(e=>{
     console.error(e)
     $('#loading').textContent='Не удалось открыть модель'
     say('Ошибка загрузки 3D-модели')
@@ -182,11 +182,11 @@ function remember(old){
   next.length=0
   updateButtons()
 }
-function change(patch){
+function change(patch,resume=false){
   const old=state
   state={...old,...patch}
   remember(old)
-  refresh();render()
+  refresh();render(resume)
 }
 function historyStep(source,target){
   if(!source.length)return
@@ -371,19 +371,14 @@ function load(data){
     editorWeapon=patch.weapon
     view.speed=[.5,.75,1,1.5,2].includes(playback.speed)?playback.speed:1
     view.loop=playback.loop!==false
-    if(custom){
-      view.motion=customClip(patch.score)
-      view.progress=0
-      view.playing=false
-    }else view.play(playback.id)
-    if(Number.isFinite(playback.progress)){
-      if(custom)view.progress=Math.max(0,Math.min(1,playback.progress))
-      else view.seek(playback.progress)
-      if(playback.playing)view.toggle()
-    }
+    // Keep the imported clip paused until its model, weapon and score
+    // are installed together. Sampling the previous rig here can fail.
+    view.motion=custom?customClip(patch.score):combat||motions.find(m=>m.id===base)
+    view.progress=Number.isFinite(playback.progress)?Math.max(0,Math.min(1,playback.progress)):0
+    view.playing=false
     tab=custom?7:6
   }else if(inAnimations())tab=editorTab
-  change(patch);frame();modal.close()
+  change(patch,!!view.motion&&playback?.playing===true);frame();modal.close()
 }
 $('#open').onclick=()=>{
   dialog('Открыть персонажа','<div id="saved"></div>'+button('import','Загрузить из JSON','FileJson','Загрузить из JSON','outline'))
