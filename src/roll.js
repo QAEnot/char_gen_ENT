@@ -65,7 +65,8 @@ export function rollPose(b,state,f){
     const s=sign>0?'R_':'L_'
     // The magazine needs space between the knees as the rear leg folds.
     const clear=w>=8&&sign===-k?MathUtils.smootherstep(f,39,51)*(1-MathUtils.smootherstep(f,58,71)):0
-    b[s+'UpperLeg'].quaternion.slerp(rot(upper-22*clear,-sign*(12+(w===8?26:18)*clear),sign*10),blend)
+    const padding=w===8?4*state.fatAmount/100:0
+    b[s+'UpperLeg'].quaternion.slerp(rot(upper-(22+padding)*clear,-sign*(12+(w===8?26:18)*clear),sign*10),blend)
     b[s+'LowerLeg'].quaternion.slerp(rot(-lower,0,0),blend)
     b[s+'Foot'].quaternion.slerp(rot(foot,0,0),blend)
     // Pick up the trailing boot as the stance changes. The other foot

@@ -1,14 +1,17 @@
+import {footHeights,blendSupport} from './support'
 import {alignSpear} from './spear'
 import {fencingClip} from './fencing'
 import {dynamicOffset} from './dynamics'
+import {layout} from './reel'
 import {customClip} from './keyframes'
 import * as T from 'three'
 import {weaponYaw} from './weapons'
 import {Character} from './model'
+import {faceDetails} from './details'
 import {library as motions,sampleMotion} from './motion'
 import {updateJoints} from './joints'
 const clamp=T.MathUtils.clamp
-const combatMotion=(clip,state)=>!!clip?.weapon||clip?.id==='custom'&&!!fencingClip(state.score?.base)
+const combatMotion=(clip,state)=>!!clip?.combat||!!clip?.weapon||clip?.id==='custom'&&!!fencingClip(state.score?.base)
 // Fit the whole motion once so that the camera stays still across a combo.
 const combatFraming={
   1:{width:3.54,headroom:.08,yaw:.31,pan:.79},
@@ -22,6 +25,11 @@ const combatFraming={
   9:{width:2.63,headroom:.05,yaw:1.72,pan:.42},
   10:{width:2.74,headroom:.094,yaw:.26,pan:.34}
 }
+// These edits only affect the face. The other three facial dimensions
+// also change accessory placement and camera tracking.
+const faceOnly=new Set([...Object.keys(faceDetails),'eyes','jaw','expression','emotion','smile','mouth',
+  'iris','irisRight','splitIris','irisSize','lookX','lookY','makeupColor','blush','freckles','lipTint'])
+for(const key of ['eyeLevel','faceWidth','earSize'])faceOnly.delete(key)
 export class Viewer {
   character=new Character()
   scene=new T.Scene()
@@ -42,21 +50,35 @@ export class Viewer {
     this.renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,preserveDrawingBuffer:true})
     this.pixelRatio=Math.min(2,Math.max(1.5,devicePixelRatio))
     this.renderer.setPixelRatio(this.pixelRatio)
-    this.scene.add(this.character.root,new T.HemisphereLight(0xfffaff,0xafabff,2))
+    this.hemi=new T.HemisphereLight(0xfffaff,0xafabff,2)
+    this.scene.add(this.character.root,this.hemi)
     const key=new T.DirectionalLight(0xffddda,2.1)
+    this.key=key
     key.position.set(-2,3,4)
     this.scene.add(key)
     new ResizeObserver(()=>{
+      if(this.photoDraw)return
       this.renderer.setSize(stage.clientWidth,stage.clientHeight,false)
       this.draw()
     }).observe(stage)
     this.connect(canvas)
   }
   async update(state,resume=false){
-    if(await this.character.set(state)) {
+    if(this.state&&!this.motion&&!this.pending&&this.state!==state&&
+      Object.keys({...this.state,...state}).every(k=>this.state[k]===state[k]||faceOnly.has(k))){
+      this.character.applyFace(state)
       this.state=state
-      if(this.motion?.id==='custom'){
-        this.motion=state.score?customClip(state.score):null
+      this.draw()
+      return
+    }
+    const job=this.pending=this.character.set(state)
+    let ready
+    try{ready=await job}
+    finally{if(this.pending===job)this.pending=null}
+    if(ready) {
+      this.state=state
+      if(this.motion?.id==='custom'||this.motion?.id==='montage'){
+        this.motion=state.score?(this.motion.id==='montage'?layout(state):customClip(state.score)):null
         if(!this.motion)this.playing=false
         this.onMotion?.()
       }
@@ -68,6 +90,7 @@ export class Viewer {
     }
   }
   draw(){
+    if(this.photoDraw)return this.photoDraw()
     const {stage,camera,renderer,state,character}=this
     if(!state)return
     const w=stage.clientWidth,h=stage.clientHeight
@@ -78,7 +101,7 @@ export class Viewer {
     const combat=combatMotion(this.motion,state)
     const overhead=this.motion&&!combat&&(state.weapon===1||state.weapon===2)
     const rapier=state.weapon===1
-    const floating=this.motion?.id==='levitate'||(this.motion?.id==='custom'&&state.score?.base==='levitate')
+    const floating=this.motion?.floating||this.motion?.id==='levitate'||(this.motion?.id==='custom'&&state.score?.base==='levitate')
     const layout=combatFraming[state.weapon]
     const extra=(combat&&layout?tall*layout.headroom:overhead?tall*(rapier?.33:.27):state.weapon===2?tall*.19:rapier?tall*.08:floating?tall*.14:0)+(state.item===2 ? .11 : .042)+(this.motion ? .09 : 0)
     const ground=(h<520 ? .79 : .835)+clamp((tall-1.68)*.08,0,.018)
@@ -112,6 +135,7 @@ export class Viewer {
     const label=stage.querySelector('#zoomValue'), value=Math.round(100*this.zoom)+'%'
     if(label.textContent!==value)label.textContent=value
     renderer.render(this.scene,camera)
+    this.onDraw?.()
   }
   zoomTo(value) {
     const next=clamp(value,.7,4.5)
@@ -179,9 +203,10 @@ export class Viewer {
       if(this.rotating)this.yaw+=dt*.64
       if(this.playing){
         this.progress+=dt*this.speed/this.motion.duration
-        if(this.progress>=1){
-          if(this.loop)this.progress%=1
-          else{this.progress=1;this.playing=false}
+        const {start=0,end=1}=this.review||{}
+        if(this.progress>=end){
+          if(this.loop)this.progress=start+(this.progress-end)%(end-start)
+          else{this.progress=end;this.playing=false}
         }
         this.sample(dt)
         this.onMotion?.()
@@ -201,10 +226,23 @@ export class Viewer {
     if(from?.clip){
       from.progress=(from.progress+dt*this.speed/from.clip.duration)%1
       sampleMotion(this.character,this.state,from.clip.id,from.progress)
+      // Let the rolling shoulder unload before fading into an upright pose.
+      // Interpolating directly through inversion can flip the pelvis and
+      // drive the head through the floor. Seeking still bypasses the blend.
+      if(from.finishing){
+        const frame=this.character.rig.motion.rollFrame
+        if(frame&&frame<81){
+          this.progress=0
+          this.playing=true
+          return
+        }
+        from.finishing=false
+      }
       for(const name in b){
         from.rotations[name].copy(b[name].quaternion)
         if(from.offsets[name])from.offsets[name].copy(b[name].position)
       }
+      from.feet=footHeights(this.character.rig.motion)
       from.position.copy(b.C_Hips.position)
       if(from.grip){
         const prop=this.character.props[0]
@@ -220,13 +258,17 @@ export class Viewer {
     from.mix=T.MathUtils.smootherstep(from.time,0,this.motion.weapon ? .17 : .32)
     const weight=1-from.mix
 
+    // Rotations interpolate in joint space. Even two grounded endpoints
+    // can put the sole well below the floor halfway through a crossfade.
+    const feet=footHeights(this.character.rig.motion)
     for(const mesh of this.character.face.face.children){
       const weights=mesh.morphTargetInfluences
       if(weights)for(let i=0;i<weights.length;i++)weights[i]=T.MathUtils.lerp(weights[i],from.face[i],weight)
     }
     for(const name in b)b[name].quaternion.slerp(from.rotations[name],weight)
-    updateJoints(b,this.state)
     b.C_Hips.position.lerp(from.position,weight)
+    if(weight)blendSupport(this.character.rig.motion,from.feet,feet,weight)
+    updateJoints(b,this.state)
     for(const name in from.offsets)b[name].position.lerp(from.offsets[name],weight)
     if(from.grip){
       const prop=this.character.props[0]
@@ -249,27 +291,44 @@ export class Viewer {
       rotations[name]=b[name].quaternion.clone()
       if(dynamicOffset(b[name]))offsets[name]=b[name].position.clone()
     }
-    this.blend={rotations,offsets,position:b.C_Hips.position.clone(),time:0,progress:this.progress,
+    const roll=this.motion&&this.character.rig.motion.rollFrame
+    const finishing=roll>16&&roll<81
+    const pending=this.blend
+    this.blend={finishing,rotations,offsets,feet:footHeights(this.character.rig.motion),position:b.C_Hips.position.clone(),time:0,progress:this.progress,
       grip:this.character.props[0]?.quaternion.clone(),
       propPos:this.character.props[0]?.position.clone(),
       propScale:this.character.props[0]?.scale.clone(),
       face:this.character.face.face.children[0].morphTargetInfluences.slice(),
       cameraFrom:Number(combatMotion(this.motion,this.state)),
       clip:this.playing&&!this.blend?this.motion:null}
+    if(finishing){
+      this.blend.clip=pending?.finishing?pending.clip:this.motion
+      if(pending?.finishing)this.blend.progress=pending.progress
+    }
+    // Align left/right footfalls around the middle of the fade. A one-shot
+    // or a paused clip still starts at the beginning of its timeline.
+    const previous=this.blend.clip
+    const gait=id=>id==='walk'||id==='run'
+    let start=0
+    if(this.loop&&gait(previous?.id)&&gait(id)&&previous.id!==id){
+      const offset=id==='run'?-.09:.09
+      start=(1+this.progress+offset+.16*this.speed*(1/previous.duration-1/clip.duration))%1
+    }
     this.motion=clip
-    this.progress=0
+    this.progress=start
     this.playing=true
     this.onMotion?.()
     this.schedule()
   }
-  edit(state,progress=this.progress){
+  edit(state,progress=this.progress,montage=false){
     this.state=state
-    this.motion=customClip(state.score)
+    this.motion=montage?layout(state):customClip(state.score)
     this.seek(progress)
   }
   toggle(){
     if(!this.motion)return this.play(motions[0].id)
-    if(this.progress>=1)this.progress=0
+    const {start=0,end=1}=this.review||{}
+    if(!this.playing&&(this.progress>=end||this.progress<start))this.progress=start
     this.playing=!this.playing
     this.onMotion?.()
     this.schedule()
@@ -300,32 +359,40 @@ export class Viewer {
   }
   async glb(){
     const {GLTFExporter}=await import('three/addons/exporters/GLTFExporter.js')
-    // Freeze evaluated morphs and skinned positions in character space.
-    const group=new T.Group(),root=this.character.root
-    root.updateMatrixWorld(true)
-    const unrotate=new T.Matrix4().makeRotationY(Math.PI-root.rotation.y)
-    root.traverse(o=>{
-      if(!o.isMesh)return
-      const g=new T.BufferGeometry(),mat=o.material.clone()
-      mat.userData={}
-      const coords=[],uv=[],idx=[],used=new Map(),pt=new T.Vector3(),attr=o.geometry.attributes
-      const src=o.geometry.index?.array||Array.from({length:attr.position.count},(_,i)=>i)
-      for(const i of src) {
-        if(!used.has(i)){
-          o.getVertexPosition(i,pt).applyMatrix4(o.matrixWorld).applyMatrix4(unrotate)
-          coords.push(...pt.toArray())
-          if(attr.uv)uv.push(attr.uv.getX(i),attr.uv.getY(i))
-          used.set(i,used.size)
-        }
-        idx.push(used.get(i))
-      }
-      g.setIndex(idx);g.setAttribute('position',new T.Float32BufferAttribute(coords,3))
-      if(uv.length)g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
-      g.computeVertexNormals()
-      const mesh=new T.Mesh(g,mat);mesh.name=o.name
-      group.add(mesh)
-    })
+    const root=this.character.root
+    const group=freeze(root,Math.PI-root.rotation.y)
     const data=await new GLTFExporter().parseAsync(group,{binary:true})
     return new Blob([data],{type:'model/gltf-binary'})
   }
+}
+
+export function freeze(root,angle=0){
+  // Freeze evaluated morphs and skinned positions in character space.
+  const group=new T.Group()
+  root.updateMatrixWorld(true)
+  const unrotate=new T.Matrix4().makeRotationY(angle)
+  root.traverseVisible(o=>{
+    if(!o.isMesh)return
+    const g=new T.BufferGeometry(),mat=o.material.clone()
+    mat.userData={}
+    const coords=[],uv=[],colors=[],idx=[],used=new Map(),pt=new T.Vector3(),attr=o.geometry.attributes
+    const src=o.geometry.index?.array||Array.from({length:attr.position.count},(_,i)=>i)
+    for(const i of src) {
+      if(!used.has(i)){
+        o.getVertexPosition(i,pt).applyMatrix4(o.matrixWorld).applyMatrix4(unrotate)
+        coords.push(...pt.toArray())
+        if(attr.color)colors.push(attr.color.getX(i),attr.color.getY(i),attr.color.getZ(i))
+        if(attr.uv)uv.push(attr.uv.getX(i),attr.uv.getY(i))
+        used.set(i,used.size)
+      }
+      idx.push(used.get(i))
+    }
+    g.setIndex(idx);g.setAttribute('position',new T.Float32BufferAttribute(coords,3))
+    if(colors.length)g.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+    if(uv.length)g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+    g.computeVertexNormals()
+    const mesh=new T.Mesh(g,mat);mesh.name=o.name
+    group.add(mesh)
+  })
+  return group
 }

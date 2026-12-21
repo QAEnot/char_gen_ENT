@@ -1,4 +1,6 @@
 {
+  "weapon": 0,
+  "weaponColor": "#66faff",
   "muscleVolume": 36,
   "muscleLength": 50,
   "fatAmount": 68,

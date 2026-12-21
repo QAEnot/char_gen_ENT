@@ -6,6 +6,8 @@ export default async function(p){
   const {Character}=await import('/src/model.js')
   const {initial,styles,names}=await import('/src/data.js')
   const {tops,bottoms,separate}=await import('/src/wardrobe.js')
+  const {designSettings}=await import('/src/atelier.js')
+  const {presets}=await import('/src/details.js')
   const {motions,sampleMotion}=await import('/src/motion.js')
   const renderer=new T.WebGLRenderer({antialias:true,alpha:true})
   const scene=new T.Scene(),camera=new T.OrthographicCamera(-.53,.53,1.98,-.14,.1,10)
@@ -18,7 +20,7 @@ export default async function(p){
   for(let i=0;i<tops.length*bottoms.length;i++){
     const top=Math.floor(i/bottoms.length),bottom=i%bottoms.length
     const base=i%names.length,hair=5+Math.floor(i/names.length)%(styles.length-5)
-    const s={...initial,base,hair,...separate(top,bottom),pose:0,length:[25,50,80][i%3]}
+    const s={...initial,...designSettings(top),...presets.figure[i%4].patch,...presets.portrait[(top+bottom)%4].patch,base,hair,...separate(top,bottom),pose:0,length:[25,50,80][i%3]}
     await c.set(s)
     const pos=c.rig.body.children[0].geometry.attributes.position
     const snapshot=pos.array.slice()

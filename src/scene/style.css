@@ -1,0 +1,109 @@
+#sceneStudio[hidden],#scBusy[hidden],#scCancel[hidden],#scPins button[hidden],#sceneStudio.wide #sceneWorkspace{display:none}
+#sceneStudio{--actor0:#bba2ff;--actor1:#79ebe1;--actor2:#ffc388;--actor3:#fa9cc7;display:grid;grid-template-columns:minmax(0,1fr) var(--panel);height:calc(100dvh - var(--header))}
+#scStage{position:relative;display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;background:radial-gradient(ellipse at center,#38344b,#11111b 78%);user-select:none;padding:0 20px}
+#scBar,#scTrack,.sc-card,.sc-card b,.sc-check,.sc-bases,.sc-pick,.sc-choices{display:flex;align-items:center}
+#scBar{padding:14px 0;gap:14px}
+#scName{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:15px;justify-content:flex-start}
+#scName svg{width:15px;color:var(--muted)}
+#scInfo,#scTrack output{font:500 13px 'Space Grotesk Variable',sans-serif;color:#c5c0db;white-space:nowrap}
+#scBar .shot-tools{margin-left:auto}
+#scPaper{min-height:0;min-width:0;flex:1;display:grid;place-items:center}
+#scBox{position:relative;overflow:hidden;cursor:grab;touch-action:none;box-shadow:0 10px 40px #0005,0 0 0 1px #ffffff18;background:repeating-conic-gradient(#484654 0 25%,#393844 0 50%) 0 0/24px 24px}
+#scBox:active{cursor:grabbing}
+#scCanvas{display:block;width:100%;height:100%}
+#scPins button,.sc-card b i,.sc-pick i{color:#141021;background:var(--actor);display:grid;place-items:center;border-radius:50%;width:19px;height:19px;font:700 12px 'Space Grotesk Variable',sans-serif;flex:none}
+#scPins button{position:absolute;width:25px;height:25px;transform:translate(-50%,-50%);box-shadow:0 2px 6px #18122666;cursor:move}
+#scPins button[aria-pressed=true]{outline:2px solid white;outline-offset:2px}
+#scHint,.sc-note{font-size:12px;color:#ada9c2;line-height:1.55}
+#scHint{padding-top:14px;text-align:center}
+#scTrack{height:66px;gap:10px;width:min(100%,760px);align-self:center}
+#scTrack input{flex:1;min-width:0}
+#scTrack button{width:35px;height:35px;border-radius:8px;color:#d0c8e7}
+#scTrack output{width:85px;text-align:center}
+#scPlay,#scTrack [aria-pressed=true]{background:#473b61;color:#e3d6ff}
+#scBusy{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;background:#151420ba;z-index:1}
+#sceneWorkspace{min-width:0}
+#scTabs{height:clamp(62px,8.5vh,84px);background:#14141e;flex:none;border-bottom:1px solid var(--edge)}
+#scTabs button{flex:1;height:100%;flex-direction:column;gap:6px;color:#aaa9bf;font-size:12px}
+#scTabs [aria-pressed=true]{color:#cfbaff;background:linear-gradient(transparent,#996fff1a);box-shadow:inset 0 -3px var(--lilac)}
+#scPanel{flex:1;overflow-y:auto;scrollbar-color:#474756 transparent;scrollbar-width:thin;padding:0 var(--pad)}
+#scPanel .chips{margin:0;gap:6px}
+#scPanel .chips button,.sc-pick button{padding:8px 5px;flex:auto;font-size:12px;min-width:0}
+#scPanel .sc-actions,#scPanel .sc-ends{flex-wrap:nowrap}
+#scPanel .sc-ends{margin-bottom:15px}
+.sc-ends>svg{color:var(--muted)}
+#scCopy,#scRemove,#scDropEnd{flex:0 0 38px!important}
+.sc-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-bottom:10px}
+.sc-card,.sc-pick button{font-size:13px;border-radius:10px;border:1px solid #ffffff19;background:#262532;overflow:hidden}
+.sc-card[aria-pressed=true],.sc-pick button[aria-pressed=true]{border-color:#b699ff;background:#3a304f}
+.sc-card button:first-child{flex:1;min-width:0;justify-content:flex-start;gap:6px}
+.sc-card img{width:40px;height:58px;object-fit:cover}
+.sc-card span{min-width:0;text-align:left;overflow:hidden}
+.sc-card button:last-child{padding:4px 8px;color:#cec7de}
+.sc-card b{gap:5px}
+.sc-card small{display:block;text-overflow:ellipsis;overflow:hidden;color:#beb6d1;margin-top:3px}
+.sc-dim{opacity:.55}
+.sc-check{cursor:pointer;gap:8px;margin:12px 0;color:#ddd9ed;font-size:13px}
+.sc-check input{width:16px;height:16px;accent-color:var(--lilac)}
+.sc-pick{gap:6px;flex-wrap:wrap}
+.sc-pick button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+#sceneWorkspace select{background:#282833;border:1px solid #484853;border-radius:9px;color:#dedde9;padding:0 10px;height:41px;font:550 13px 'Manrope Variable',sans-serif;min-width:0;flex:1}
+#scClip,#scReset{width:100%;margin:12px 0}
+#sceneWorkspace footer button{flex:1.3}
+.sc-choices{flex-direction:column;gap:10px;margin-top:18px;max-height:62vh;overflow:auto}
+.sc-choices button{width:100%;flex-shrink:0;white-space:normal;overflow-wrap:anywhere}
+.sc-choices .outline{min-height:42px;height:auto;padding:8px;font-size:13px}
+.sc-bases{width:100%;gap:5px}
+.sc-bases button{flex:1;flex-direction:column;min-width:0;border-radius:8px;background:#2c293a;padding:0 0 8px;font-size:12px}
+.sc-bases img{width:100%;border-radius:8px 8px 0 0}
+#sceneStudio.wide{grid-template-columns:100%;grid-template-rows:100%}
+@media(min-width:1011px) and (max-width:1460px){
+  header #modes button{padding-inline:7px;font-size:13px;gap:5px}
+  header>.divider{margin:0 10px}
+}
+@media(min-width:636px) and (max-width:1270px){
+  #actions #save span,#actions #export span,#actions #export svg:last-child{display:none}
+  #actions #save,#actions #export{padding:0;width:34px;margin:0}
+}
+@media(min-width:636px) and (max-width:1100px){
+  header #modes button svg{display:none}
+  header #modes button{padding-inline:4px;font-size:12px}
+}
+@media(min-width:636px) and (max-width:890px){
+  header #modes button{font-size:11px;padding-inline:3px}
+  header .brand{font-size:0;gap:0}
+  header #modes{margin:0}
+  header>.divider,#actions .divider{display:none}
+  #actions button,#actions #save,#actions #export{width:28px}
+}
+@media(max-width:930px){
+  #scStage{padding:0 10px}
+  #scBar{padding:5px 0;gap:6px}
+  #scName{font-size:13px}
+  #scInfo,#scHint{display:none}
+  #scTrack{height:44px;gap:4px}
+  #scTrack button,#scBar button{width:29px;height:30px}
+  #scBar #scName{width:auto}
+  #scTrack output{font-size:11px;width:68px}
+  #scTabs button{font-size:11px}
+  #scTabs{height:50px}
+  #scPanel .chips button{font-size:11px;padding-inline:3px}
+  .sc-card img{width:32px;height:48px}
+  .sc-card button:last-child{padding:4px}
+  .sc-card button:first-child{font-size:12px;gap:4px}
+  #sceneWorkspace footer{padding:8px 14px}
+  #sceneWorkspace footer button,#sceneWorkspace footer select{padding:0 6px;height:35px;font-size:12px}
+}
+@media(max-width:760px) and (min-height:510px),(max-width:635px){
+  #sceneStudio{grid-template-columns:100%;grid-template-rows:48% 52%}
+}
+@media(max-width:635px){
+  header #modes button svg{display:none}
+  header #modes button{font-size:11px;padding:0 2px}
+}
+@media(max-width:420px){
+  #modes button span{font-size:10px}
+  #modes #editor span:after{font-size:10px}
+  #modes #photoMode span{font-size:0}
+  #modes #photoMode span:after{content:"Фото";font-size:10px}
+}

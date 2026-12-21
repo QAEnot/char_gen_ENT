@@ -59,6 +59,17 @@ function overlap(a,next){
   if(a.family==='guard')return 22
   return a.step?20:14
 }
+// Use the very same overlap as action(), so a roll in the middle of
+// a series keeps its displacement for every subsequent shot.
+export function rollTravel(clip,t){
+  const parts=clip.parts||[clip]
+  let frame=clip.frames*t,metres=0
+  for(const [i,part] of parts.entries()){
+    if(part.rollGuard)metres+=.62*ramp(frame,16,43)+.86*ramp(frame,35,76)+.42*ramp(frame,65,99)
+    frame-=part.frames-overlap(part,parts[i+1])
+  }
+  return metres
+}
 export function seriesClip(ids){
   if(!Array.isArray(ids)||ids.length<2||ids.length>maxSeries||!ids.every(entry))return null
   const parts=ids.map(entry)

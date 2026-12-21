@@ -78,3 +78,113 @@ main.editing{grid-template-rows:minmax(0,1fr) clamp(160px,24vh,238px)}
   .lane-name,.ruler>span{font-size:10px;padding-left:7px}
 }
 .strip button.blocked:before{background:#ff8497}
+
+/* Clip workspace */
+.cut-tabs,.mixer,.cut-add,.cut-tools,.cue-editor #cueList>div,.edit-bar{display:flex;align-items:center;gap:6px}
+.cut-tabs{padding:3px;background:#111119;border:1px solid var(--edge);border-radius:11px}
+.cut-tabs button{flex:1;padding:8px 0;color:#b8b2ca;border-radius:8px;font-size:13px}
+.cut-tabs svg,.cut-tools svg,.cut-add svg,.cue-editor svg{width:16px;height:16px}
+.cut-tabs small{font-size:11px;padding:1px 6px;background:#ffffff15;border-radius:5px}
+.cut-tabs button[aria-pressed=true],.mixer [aria-pressed=true],.edit-bar [aria-pressed=true]{background:#47396a;color:#ecdeff;box-shadow:inset 0 0 0 1px #b29dff55}
+.cut-tabs+.score-options{margin-top:14px}
+.cut-add select{flex:1}
+.cut-panel h2 small{color:#c3b4e6;letter-spacing:0;font-size:12px}
+.cut-add button,.cut-tools button,.mixer button,.cue-editor #cueList button,.edit-bar button{padding:8px 10px;border:1px solid #3c394e;background:#282735;border-radius:8px;font-size:12px;gap:6px}
+.cut-tools button{height:34px}
+.cut-tools #editShot,.cut-add button{margin-left:auto;background:#47396a;color:#ecdeff}
+.cut-tools #earlier svg,.cut-tools #later svg{transform:rotate(90deg)}
+.shot-list{margin:14px 0;display:grid;gap:7px;max-height:clamp(150px,30vh,350px);overflow:auto;position:relative;scrollbar-width:thin}
+.shot-list button{display:grid;grid-template-columns:68px minmax(0,1fr) 24px;text-align:left;background:#23222f;border:1px solid #38374a;border-radius:10px;overflow:hidden;padding-right:4px}
+.shot-list button[aria-pressed=true]{background:#383051;border-color:#ad92fc}
+.shot-list button.running small{color:#8cead8}
+.shot-list button.running svg{color:#8cead8}
+.shot-list span,.cut-strip strong{overflow:hidden;text-overflow:ellipsis}
+.shot-list small{display:block;color:#b1acc4;font-size:11px;font-weight:550;margin-top:3px}
+.shot-list img{width:68px;height:61px;object-fit:contain;background:linear-gradient(130deg,#675589,#403359)}
+.shot-name{display:grid;gap:6px;color:#c1b9d1;font-size:12px;margin:17px 0}
+.shot-name input,#cueList input{border-radius:8px;border:1px solid #403d51;background:#252433;padding:8px 10px;font-size:13px;color:white;min-width:0}
+.cut-panel p{color:#bbb4cd;font-size:12px;line-height:1.55}
+.cut-scroll{overflow:auto;flex:1;padding:0 24px;scrollbar-width:thin}
+.cut-track{position:relative;height:100%;min-height:84px;touch-action:pan-x;cursor:crosshair;user-select:none}
+.cut-ruler{display:flex;justify-content:space-between;color:#bfb8d7;padding:8px 0;font:500 11px 'Space Grotesk Variable',sans-serif}
+.cut-strip{position:relative;height:calc(100% - 39px);background:repeating-linear-gradient(90deg,#ffffff10 0 1px,transparent 1px 4.1667%)}
+.cut-strip>div{position:absolute;height:55%;padding:5px 9px;border-radius:7px;border:1px solid #ae93ed77;background:linear-gradient(115deg,#514477,#362e53);display:flex;flex-direction:column;justify-content:center;overflow:hidden;white-space:nowrap;top:0;color:#e3daf7}
+.cut-strip>div:nth-child(even){top:45%;background:linear-gradient(115deg,#24565c,#223745);border-color:#6ad7c688;color:#c3f4ea}
+.cut-strip>div.running{border-color:#f2ecff;box-shadow:0 0 12px #b79aff2b}
+.cut-strip>div:after{content:'';position:absolute;inset:0 0 0 auto;width:var(--overlap);background:repeating-linear-gradient(120deg,#e6dfff45 0 2px,transparent 2px 6px)}
+.cut-strip small{opacity:.8;margin-top:3px}
+.cut-head{position:absolute;left:var(--time);top:22px;bottom:4px;width:2px;background:#86f5dc;pointer-events:none}
+.cut-head:before{content:'';position:absolute;left:-4px;border:5px solid transparent;border-top:8px solid #86f5dc}
+#cueList>div+div{margin-top:5px}
+#cueList input{flex:1}
+#cueList [data-cue]{min-width:46px;color:#91efdf}
+.mixer{margin:-4px 0 13px}
+.mixer button{font-size:11px;padding:6px 9px}
+.mixer svg,.lane-name svg,.edit-bar svg{width:14px;height:14px}
+.mixer label{margin-left:auto;font-size:12px;color:#beb9cf;white-space:nowrap}
+.mixer #weight{width:54px;height:28px;padding:0 3px;text-align:center;font-size:12px}
+#handles:empty{display:none}
+#handles{padding:18px 12px 8px}
+#bezier{position:relative;height:96px;touch-action:none;cursor:crosshair;background-color:#12121d;border-radius:5px}
+#bezier,.plot{background-image:linear-gradient(#ffffff12 1px,transparent 1px),linear-gradient(90deg,#ffffff12 1px,transparent 1px);background-size:25% 25%}
+#bezier svg,.plot svg{width:100%;height:100%;display:block;overflow:visible}
+#bezier button{width:17px;height:17px;position:absolute;transform:translate(-50%,50%);border:3px solid #263f49;background:#8ae8d6;border-radius:50%;cursor:grab}
+#bezier button:hover{background:#fff}
+.edit-bar{padding:5px 15px;border-bottom:1px solid var(--edge);overflow-x:auto;scrollbar-width:thin;flex-shrink:0}
+.edit-bar button,.editing .edit-bar select{height:26px;padding:3px 7px;border-radius:6px;font-size:11px;flex-shrink:0}
+.edit-bar select{max-width:122px}
+#batchCount{font-size:12px;color:#ffdca6}
+#snap{margin-left:auto}
+.zoom-lanes{min-height:100%}
+.lane-name,.ruler>span,.plot-scale{position:sticky;left:0;z-index:2;background:#1f1e2c}
+.lane[aria-current=true]>.lane-name{background:#2c2442}
+.lane.muted{color:#aaa;opacity:.62}
+.strip [data-marker]{transform:translateX(-50%);top:auto;bottom:0;height:12px;width:15px}
+.strip [data-marker]:before{background:#ffd085;width:8px;height:7px;clip-path:polygon(0 0,100% 0,100% 60%,50% 100%,0 60%);transform:none}
+.strip button.picked:before{background:#ffcf8a;box-shadow:0 0 0 2px #644731}
+.strip button.picked.blocked:before{background:#ff8497}
+.graph-lane{display:grid;grid-template-columns:var(--lane) 1fr;height:clamp(100px,calc(28vh - 125px),200px)}
+.plot-scale{font-size:11px;color:#bdb5cf;padding:10px;display:flex;flex-direction:column;justify-content:space-between}
+.plot-scale strong{color:#d8c8ff;font-size:12px;position:absolute;top:50%;transform:translateY(-50%)}
+.plot{margin-block:14px}
+.plot [data-point]:before{border-radius:50%;transform:none}
+main.editing{grid-template-rows:minmax(0,1fr) clamp(215px,28vh,295px)}
+.editing:has(.cut-panel){grid-template-rows:minmax(0,1fr) clamp(180px,23vh,242px)}
+@media(max-width:1180px){
+  .edit-bar{padding:5px 7px;gap:4px}
+  .edit-bar button,.editing .edit-bar select{padding-inline:5px}
+  .mixer button{padding-inline:6px}
+  .cut-tools button{padding-inline:8px}
+}
+@media(max-width:760px) and (orientation:portrait){
+  main.editing,main.editing:has(.cut-panel){grid-template-rows:35% 174px minmax(0,1fr)}
+  .editing:has(.cut-panel){grid-template-rows:38% 139px minmax(0,1fr)}
+  .cut-strip small,.edit-bar #multiMode svg,.edit-bar #graphMode svg{display:none}
+  .edit-bar{padding:4px 6px;gap:3px}
+  .edit-bar button,.editing .edit-bar select{padding-inline:4px}
+  .graph-lane{height:76px}
+  .cut-tools button{padding-inline:7px}
+}
+@media(max-height:620px) and (orientation:landscape){
+  main.editing,main.editing:has(.cut-panel){grid-template-rows:minmax(0,1fr) 135px}
+  .graph-lane{height:72px}
+  .cut-strip small{display:none}
+}
+.interval{display:flex;gap:3px;margin:0 6px}
+.interval button{width:auto;min-width:25px;padding:0 6px;height:28px;font-size:11px;color:#c5bbde}
+.bounded .interval button{color:#8defda}
+.bounded .ruler .strip,.bounded .cut-ruler{background:linear-gradient(to right,transparent var(--in),#81e6cb35 var(--in) var(--out),transparent var(--out)) bottom / 100% 5px no-repeat}
+.studio-transport{overflow-x:auto;scrollbar-width:thin;flex-shrink:0;white-space:nowrap}
+#timeline #rate{flex-shrink:0}
+@media(max-width:1260px){.studio-transport small{display:none}}
+@media(max-width:1100px){.interval{margin:0 auto}.interval button{min-width:21px;padding-inline:4px}}
+@media(max-width:760px) and (orientation:portrait){
+  .interval{order:2}
+  .editing .studio-transport{gap:2px}
+  .editing .studio-transport button{width:24px}
+  .editing .interval button{width:auto}
+  .frame-number{margin:0}
+  .editing #frame{width:42px}
+  #timeline #rate{font-size:11px;padding:0;width:46px}
+  .edit-bar #axis{max-width:68px}
+}

@@ -1,16 +1,18 @@
+import {options,skirted,loose,designIds,outfitKeys} from './atelier'
+import {presets,bodyDetails,faceDetails} from './details'
 import {layerIds,prints,isLayer,layerIcon} from './underwear'
 import {tops,bottoms,modular,modularStart} from './wardrobe'
 import {arsenal} from './weapons'
 import {asset} from './assets'
 import {names,styles,items,stances,suits,initial} from './data'
 import {
-  createElement, Swords,HeartPulse,Sparkles,Undo2,Redo2,FolderOpen,Save,Download,ChevronDown,Check,Shirt,Glasses,
+  createElement, Grid3x3,Bone,Swords,HeartPulse,Sparkles,Undo2,Redo2,FolderOpen,Save,Download,ChevronDown,Check,Shirt,Glasses,
   RotateCcw,RotateCw,Minus,Plus,Scan,ScanFace,Orbit,Image,Camera,Maximize,Minimize,
   Dices, Pencil,RefreshCcw,X,FileJson,Box,PersonStanding,ChevronRight,UserRound,
   Mouse, SwitchCamera,Focus,Pause,Play,Square,Repeat,Clapperboard,Fullscreen,Rotate3D,Diamond,DiamondPlus,Trash2,Copy,ClipboardPaste,StepForward,StepBack,SlidersHorizontal,FlipHorizontal2,ArrowLeft,KeyRound,ChevronsLeft,ChevronsRight
 } from 'lucide'
 
-const icons={Swords,HeartPulse,Sparkles,Undo2,Redo2,FolderOpen,Save,Download,ChevronDown,Check,Shirt,Glasses,
+const icons={Grid3x3,Bone,Swords,HeartPulse,Sparkles,Undo2,Redo2,FolderOpen,Save,Download,ChevronDown,Check,Shirt,Glasses,
 RotateCcw,RotateCw,Minus,Plus,Scan,ScanFace,Orbit,Image,Camera,Maximize,Minimize,
 Dices,Pencil,RefreshCcw,X,FileJson,Box,PersonStanding,ChevronRight,UserRound,
 Mouse,SwitchCamera,Focus,Pause,Play,Square,Repeat,Clapperboard,Fullscreen,Rotate3D,Diamond,DiamondPlus,Trash2,Copy,ClipboardPaste,StepForward,StepBack,SlidersHorizontal,FlipHorizontal2,ArrowLeft,KeyRound,ChevronsLeft,ChevronsRight}
@@ -29,7 +31,14 @@ const categories=[['body','Тело'],['face','Лицо'],['hair','Волосы'
 // Keep the original value scale (50 is neutral) for existing projects.
 const proportion=label=>[label,-25,125]
 const facial=label=>[label,-15,115]
+const fields=(list,range)=>Object.fromEntries(Object.entries(list).map(([k,label])=>[k,range(label)]))
 export const sliders={
+  coatLength:['Длина верха'],sleeveWidth:['Ширина рукавов'],coatFit:['Свобода облегания'],
+  skirtLength:['Длина юбки'],skirtFlare:['Расклёшенность'],bootHeight:['Высота голенища'],
+  fabricWeight:['Плотность ткани'],motifSize:['Масштаб рисунка',45,185,'%'],motifOpacity:['Насыщенность рисунка',0,100,'%'],
+  ...fields(bodyDetails,proportion),...fields(faceDetails,facial),
+  irisSize:facial('Размер радужки'),lookX:['Взгляд по горизонтали',-50,50],lookY:['Взгляд по вертикали',-50,50],
+  blush:['Румянец'],freckles:['Веснушки'],lipTint:['Цвет губ'],
   fabricMotion:['Свободная ткань',0,150,'%'],softMotion:['Мягкие ткани',0,150,'%'],
   bustMotion:['Колыхание груди',0,150,'%'],damping:['Затухание',0,100,'%'],
   muscleVolume:['Объём мускулатуры'],muscleLength:['Длина мышц'],
@@ -49,14 +58,17 @@ export const sliders={
   turn:['Поворот головы',-55,55,'°'],tilt:['Наклон вбок',-25,25,'°'],nod:['Наклон вперёд',-25,25,'°'],
   armsAngle:['Наклон рук',-30,10,'°'],stance:['Ширина стойки',0,18,'°']
 }
-export const sets={weapon:arsenal.map(a=>a[0]),print:prints,printArea:['Обе части','Только верх','Только низ'],base:names,outfit:suits,top:tops,bottom:bottoms,hair:styles,item:items,pose:stances,expression:['Нейтральное','Улыбка','Радость','Грусть','Злость','Удивление','Подмигивание']}
+export const sets={...options,splitIris:['Оба глаза','По отдельности'],weapon:arsenal.map(a=>a[0]),print:prints,printArea:['Обе части','Только верх','Только низ'],base:names,outfit:suits,top:tops,bottom:bottoms,hair:styles,item:items,pose:stances,expression:['Нейтральное','Улыбка','Радость','Грусть','Злость','Удивление','Подмигивание']}
 const common=['#ffffff','#d1d9ff','#a798fc','#6dcbff','#78f5cc','#ffdaad','#ff97b8','#f56b73','#625881']
 const fabricColors=['#ffffff','#c3aeff','#869ff4','#53e0ce','#ffe2a4','#f193af','#bc4b73','#384365','#252c4c']
+const accentColors=['#fff2d6','#ffe094','#ff8a52','#e64d7c','#b597fb','#73bfff','#54f2ef','#c0fc52','#252c4c']
 const shades={
+  coatColor:fabricColors,sockColor:fabricColors,gloveColor:fabricColors,accent:accentColors,motifColor:accentColors,
   weaponColor:['#66faff','#ad9bff','#ff709d','#ff495d','#ffa250','#ffdf72','#8eff88','#ffffff','#65a4ff'],
   innerTop:fabricColors,innerBottom:fabricColors,trimColor:fabricColors,
   skin:['#ffffff','#fff1e0','#ffd8bd','#f2bf9e','#d39870','#af7456','#89533d','#5f3d37'],
-  iris:common,cloth:common,bottomColor:common,shoes:common,metal:['#8fefff',...common.slice(1)],
+  makeupColor:['#dc5474','#fd8592','#e86854','#d05d40','#b93466','#ca427d','#b97089','#924e70','#99433b'],
+  iris:common,irisRight:common,cloth:common,bottomColor:common,shoes:common,metal:['#8fefff',...common.slice(1)],
   hairColor:['','#f8efff','#ecd7a5','#c4916c','#fc8fb8','#b8a1f5','#7aaafa','#5b495f','#25253d']
 }
 const selection=(k,s,i)=>s[k]===i?'aria-pressed="true"':'aria-pressed="false"'
@@ -72,6 +84,7 @@ function section(title,html,keys=''){
   return `<section><h2>${title}${keys?`<button data-reset="${keys}" class="reset" title="Вернуть исходные значения">${icon('RotateCcw')}Сбросить</button>`:''}</h2>${html}</section>`
 }
 const limits={
+  fabricWeight:['Лёгкая','Тяжёлая'],
   muscleLength:['Короткие','Длинные'],
   fatDistribution:['Мужской · талия','Женский · бёдра']
 }
@@ -84,7 +97,7 @@ export function controls(keys,s){
 }
 function palette(key,s) {
   const values=shades[key]
-  return `<div class="palette ${key}">${values.map((hex,i)=>`<button data-key="${key}" data-value="${hex}" title="${!i&&values!==fabricColors?'Исходный цвет':hex}" aria-label="${!i&&values!==fabricColors?'Исходный цвет':hex}" style="--tone:${key==='skin'&&!i?'#ffe2d4':hex||'transparent'}" ${selection(key,s,hex)}>${!hex?icon('RotateCcw'):''}</button>`).join('')}<label title="Выбрать цвет" class="picker ${!values.includes(s[key])?'picked':''}"><input type="color" aria-label="Выбрать цвет" data-color="${key}" value="${s[key]||'#ffffff'}"></label></div>`
+  return `<div class="palette ${key}">${values.map((hex,i)=>`<button data-key="${key}" data-value="${hex}" title="${!i&&values!==fabricColors&&values!==accentColors&&key!=='makeupColor'?'Исходный цвет':hex}" aria-label="${!i&&values!==fabricColors&&values!==accentColors&&key!=='makeupColor'?'Исходный цвет':hex}" style="--tone:${key==='skin'&&!i?'#ffe2d4':hex||'transparent'}" ${selection(key,s,hex)}>${!hex?icon('RotateCcw'):''}</button>`).join('')}<label title="Выбрать цвет" class="picker ${!values.includes(s[key])?'picked':''}"><input type="color" aria-label="Выбрать цвет" data-color="${key}" value="${s[key]||'#ffffff'}"></label></div>`
 }
 export const tabs=categories.map(([sym,n,id],i)=>`<button data-tab="${id??i}">${icon(sym)}${n}</button>`).join('')
 const layerOutfits=layerIds.map(i=>modularStart+i)
@@ -102,27 +115,76 @@ function underwear(s){
   return cards+cuts+section('Отделка и узор'+restore,palette('trimColor',s)+
     choices('print',prints.map((_,i)=>i),s)+placement+controls(s.print?'trimWidth printSize':'trimWidth',s))
 }
+const newOutfits=designIds.map(i=>modularStart+i)
+const allChoices=(k,s)=>choices(k,sets[k].map((_,i)=>i),s)
+const description=text=>`<p class="dress-note">${text}</p>`
+const escapeName=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+function closet(s){
+  const looks=s.looks||[]
+  const tools=button('keepLook','Добавить в проект','Plus','Запомнить наряд','primary')+
+    button('writeLook','Скачать текущий наряд в JSON','Download','Скачать')+
+    button('readLook','Загрузить наряд из JSON','FolderOpen','Открыть')
+  const rows=looks.map(({title,outfit:o},i)=>{
+    const top=o.outfit-modularStart
+    const name=modular(o)?[tops[top],bottoms[o.bottom],o.outer&&sets.outer[o.outer]].filter(Boolean).join(' · '):suits[o.outfit]
+    const match=outfitKeys.every(k=>o[k]===s[k])
+    const cards=modular(o)?preview('top',top)+preview('bottom',o.bottom):preview('outfit',o.outfit)
+    return `<div class="look-row"><button data-wear="${i}" aria-pressed="${match}"><i>${cards}</i><span>${escapeName(title)}<small>${name}</small></span>${match?icon('Check'):''}</button>
+      <button data-rename-look="${i}" aria-label="Переименовать" title="Переименовать">${icon('Pencil')}</button>
+      <button data-delete-look="${i}" aria-label="Убрать из проекта" title="Убрать из проекта">${icon('Trash2')}</button></div>`
+  }).join('')
+  return section('Мои наряды · '+looks.length+' / 12',`<div class="look-actions">${tools}</div>`+
+    description('Наряды хранятся в проекте. Скачайте текущий наряд отдельно, чтобы примерить его на другом персонаже.')+
+    `<div class="look-list">${rows}</div>`)
+}
 function wardrobe(s,rack) {
-  const split=modular(s), top=split?s.outfit-modularStart:-1, bottom=split?s.bottom:-1
+  const split=modular(s),top=split?s.outfit-modularStart:-1,bottom=split?s.bottom:-1
   const pair=tops[top]+' + '+bottoms[bottom]
-  const swim={8:'Слитный купальник',9:'Танкини и шорты',10:'Рашгард и юбка'}
-  const label=split?(rack||top!==bottom?pair:suits[s.outfit]+' · '+(swim[s.outfit]||pair)):
-    (rack?'Выберите вещь, чтобы сменить цельный комплект':suits[s.outfit]+' · цельный комплект')
-  const switcher=`<div class="rack"><div>${['Комплекты','Верх','Низ','Бельё'].map((name,i)=>`<button data-rack="${i}" aria-pressed="${i===rack}">${name}</button>`).join('')}</div><small>${label}</small></div>`
+  const label=split?(rack||top!==bottom?pair:suits[s.outfit]+' · '+pair)+(s.outer?' · '+sets.outer[s.outer]:''):
+    suits[s.outfit]+' · цельный комплект'
+  const switcher=`<div class="rack"><div>${['Комплекты','Верх','Низ','Бельё','Слои','Обувь','Ткань','Мои'].map((name,i)=>`<button data-rack="${i}" aria-pressed="${i===rack}">${name}</button>`).join('')}</div><small>${label}</small></div>`
   const current={...s,top,bottom,outfit:top===bottom?s.outfit:-1}
+  if(rack===7)return switcher+closet(s)
   if(rack===3)return switcher+'<div class="underwear">'+underwear(current)+'</div>'
   const topKey=isLayer(top)?'innerTop':'cloth',bottomKey=isLayer(bottom)?'innerBottom':'bottomColor'
   const upper=section(split?'Оттенок верха':'Оттенок одежды',palette(topKey,s))
   const lower=split?section('Оттенок низа',palette(bottomKey,s)):''
-  const shoes=section('Оттенок обуви',palette('shoes',s))
+  const shoes=section('Оттенок обуви',palette('shoes',s),'shoes')
+  const group=(title,keys)=>section(title,controls(keys,s),keys)
+  const accent=section('Цвет акцентов',palette('accent',s),'accent')
+  if(!split&&rack>=4)return switcher+(rack===5?shoes:upper)+section('Раздельная одежда',
+    description('У этого костюма свой крой. Для настройки слоёв, ткани и обуви выберите раздельный комплект.')+pictures('outfit',current,newOutfits))
+  if(rack===4){
+    const fit=s.outer||loose(top)?group('Посадка верха',s.outer===4?'coatLength coatFit':'coatLength coatFit sleeveWidth'):''
+    return switcher+section('Верхний слой',pictures('outer',s)+(s.outer?palette('coatColor',s):'')+
+      (s.outer&&loose(top)?description('Под курткой объёмный верх становится облегающим. Снимите куртку, чтобы вернуть исходный крой.'):''),
+      'outer coatColor coatFit sleeveWidth coatLength')+fit+
+      section('Перчатки',allChoices('gloves',s)+(s.gloves?palette('gloveColor',s):''),'gloves gloveColor')+accent
+  }
+  if(rack===5)return switcher+section('Обувь',pictures('footwear',s)+palette('shoes',s)+
+    (s.footwear>=2?controls('bootHeight',s):''),'footwear shoes bootHeight')+
+    section('Носки и колготки',allChoices('hosiery',s)+(s.hosiery?palette('sockColor',s):'')+
+    ([2,11,16].includes(bottom)&&s.hosiery?description('Длинные брюки закрывают этот слой. Попробуйте юбку или шорты.'):''),
+    'hosiery sockColor')+accent
+  if(rack===6){
+    const areas=s.outer?[0,1,2,3]:[0,1,2]
+    const material=section('Фактура',allChoices('weave',s),'weave')
+    const print=section('Рисунок',allChoices('motif',s)+(s.motif?
+      choices('motifArea',areas,s)+palette('motifColor',s)+controls('motifSize motifOpacity',s):'')+
+      (isLayer(top)||isLayer(bottom)?description('Для белья рисунок и отделка задаются во вкладке «Бельё».'):''),
+      'motif motifArea motifSize motifOpacity motifColor')
+    return switcher+'<div class="textile">'+material+print+accent+section('Движение ткани',controls('fabricWeight fabricMotion',s)+description('Плотность сохраняется в наряде. «Свободная ткань» задаёт силу движения для всего персонажа.'),'fabricWeight fabricMotion')+'</div>'
+  }
   if(rack){
     const part=rack===1?'top':'bottom'
-    const tiles=pictures(part,current,sets[part].map((_,i)=>i).filter(i=>!isLayer(i)))
     const dye=split?palette(rack===1?topKey:bottomKey,s):''
-    return switcher+section(rack===1?'Верх':'Низ',dye+tiles)+section('Бельё',pictures(part,current,layerIds))+
-      (rack===1?lower:upper)+shoes
+    const fit=rack===2&&skirted(bottom)?group('Крой юбки','skirtLength skirtFlare'):''
+    return switcher+section(rack===1?'Верх':'Низ',dye+pictures(part,current,designIds))+
+      fit+section('Повседневные и спортивные',pictures(part,current,[0,1,2,3,4,5,6,7]))+
+      section('Бельё',pictures(part,current,layerIds))+(rack===1?lower:upper)+shoes
   }
-  return switcher+section('Купальники',pictures('outfit',current,[8,9,10]))+
+  return switcher+section('Новая коллекция',pictures('outfit',current,newOutfits))+
+    section('Купальники',pictures('outfit',current,[8,9,10]))+
     section('Повседневные и спортивные',pictures('outfit',current,[5,6,7,11,12]))+
     section('Бельё',pictures('outfit',current,layerOutfits))+
     section('Базовые комплекты',pictures('outfit',current,[0,1,2,3,4]))+upper+lower+shoes
@@ -140,14 +202,50 @@ function armory(s,poses=false){
     section('Дальний бой',cards([6,7,8,9,10]))+
     section('Цвет подсветки',palette('weaponColor',s))
 }
+function sections(groups){
+  return `<nav class="subnav" aria-label="Быстрый переход">${groups.map(([label],i)=>
+    `<button data-jump="${i}" aria-pressed="${!i}">${label}</button>`).join('')}</nav>`+
+    groups.map(([,html],i)=>`<div class="detail-block" data-block="${i}">${html}</div>`).join('')
+}
+function shapes(key,s){
+  return `<div class="tiles shapes">${presets[key].map(({name,patch},i)=>
+    `<button data-shape="${key}" data-index="${i}" aria-pressed="${Object.keys(patch).every(k=>s[k]===patch[k])}">${preview(key,i)}<i>${icon('Check')}</i><span>${name}</span></button>`).join('')}</div>`
+}
+function angles(){
+  return '<div class="angles"><button data-angle="0">Анфас</button><button data-angle="45" title="Три четверти">¾</button><button data-angle="90">Профиль</button></div>'
+}
+function portrait(s,group){
+  const iris=choices('splitIris',[0,1],s)+(s.splitIris?'<p class="side-label">Левый глаз</p>':'')+palette('iris',s)+
+    (s.splitIris?'<p class="side-label">Правый глаз</p>'+palette('irisRight',s):'')
+  return sections([
+    ['Форма',section('Форма лица'+angles(),shapes('portrait',s))+
+      group('Контур','faceWidth faceLength cheekbones cheeks jaw chinWidth chinLength earSize')],
+    ['Глаза',group('Форма глаз','eyes eyeWidth eyeSpace eyeLevel eyeTilt')+
+      section('Цвет радужки',iris,'iris irisRight splitIris')+group('Взгляд','irisSize lookX lookY')+
+      group('Брови','browLevel browTilt browWidth')],
+    ['Нос и рот',group('Нос'+angles(),'noseLevel noseWidth noseDepth')+group('Рот','mouthWidth mouthLevel lipCurve')],
+    ['Макияж',section('Оттенок румян и губ',palette('makeupColor',s),'makeupColor')+
+      group('Детали кожи','blush lipTint freckles')],
+    ['Мимика',section('Выражение лица',choices('expression',sets.expression.map((_,i)=>i),s)+
+      controls((s.expression?'emotion ':'')+'smile mouth',s),'expression smile mouth emotion')]
+  ])
+}
+function figure(s,group){
+  return sections([
+    ['Образ',section('Базовая модель<button id="toPhysique">Мышцы и жир'+icon('ChevronDown')+'</button>',pictures('base',s))+
+      section('Телосложение',shapes('figure',s))+group('Пропорции','height head shoulders legs arms')],
+    ['Корпус',group('Шея и корпус'+angles(),'neckLength neckWidth torsoLength ribWidth ribDepth waist belly')+
+      group('Грудь','bustSize bustVolume bustLift bustSpacing')+group('Таз','hips gluteSize gluteVolume gluteLift')],
+    ['Руки и ноги',group('Руки','upperArm forearm')+group('Ноги','thigh calf')],
+    ['Мышцы и жир',group('Мышцы','muscleVolume muscleLength')+group('Жир','fatAmount fatDistribution')+
+      section('Тон кожи',palette('skin',s),'skin')]
+  ])
+}
 export function panel(index,s,rack=0) {
   const group=(title,keys)=>section(title,controls(keys,s),keys)
   switch(index){
-    case 0:return section('Базовая модель<button id="toPhysique">Мышцы и жир'+icon('ChevronDown')+'</button>',pictures('base',s))+
-      group('Пропорции','height head shoulders bustSize bustVolume waist hips gluteSize gluteVolume legs arms')+
-      group('Мышцы','muscleVolume muscleLength')+group('Жир','fatAmount fatDistribution')+
-      section('Тон кожи',palette('skin',s))
-    case 1:return section('Выражение лица',`<div class="chips">${sets.expression.map((n,i)=>`<button data-key="expression" data-value="${i}" ${selection('expression',s,i)}>${n}</button>`).join('')}</div>`+controls((s.expression?'emotion ':'')+'smile mouth',s),'expression smile mouth emotion')+group('Черты лица','eyes eyeSpace jaw')+section('Оттенок глаз',palette('iris',s))
+    case 0:return figure(s,group)
+    case 1:return portrait(s,group)
     case 2:return section('Причёска',pictures('hair',s))+section('Цвет волос',palette('hairColor',s))+group('Параметры волос','length volume hairMotion')
     case 3:return wardrobe(s,rack)
     case 4:return section('Аксессуары',pictures('item',s))+(s.item?section('Цвет акцента',palette('metal',s))+group('Посадка','size offset'):'')

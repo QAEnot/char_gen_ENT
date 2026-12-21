@@ -1,0 +1,908 @@
+{
+  "format": "NOVA-scene",
+  "version": 1,
+  "name": "На закате",
+  "actors": [
+    {
+      "state": {
+        "muscleVolume": 48,
+        "muscleLength": 50,
+        "fatAmount": 12,
+        "fatDistribution": 58,
+        "fabricMotion": 92,
+        "softMotion": 100,
+        "bustMotion": 100,
+        "damping": 48,
+        "rollL": 0,
+        "rollR": 0,
+        "bendL": 0,
+        "bendR": 0,
+        "gripL": 15,
+        "gripR": 15,
+        "fan": 12,
+        "hairMotion": 96,
+        "innerTop": "#c3aeff",
+        "innerBottom": "#a28adf",
+        "trimColor": "#fff9f4",
+        "print": 1,
+        "printArea": 0,
+        "printSize": 85,
+        "trimWidth": 40,
+        "name": "Рин",
+        "base": 0,
+        "outfit": 0,
+        "hair": 9,
+        "item": 4,
+        "pose": 0,
+        "height": 168,
+        "head": 50,
+        "shoulders": 50,
+        "bustSize": 50,
+        "bustVolume": 50,
+        "waist": 42,
+        "hips": 55,
+        "legs": 56,
+        "arms": 50,
+        "skin": "#ffffff",
+        "gluteSize": 50,
+        "gluteVolume": 50,
+        "bottom": 0,
+        "bottomColor": "#ffffff",
+        "expression": 0,
+        "emotion": 80,
+        "smile": 62,
+        "mouth": 0,
+        "eyes": 50,
+        "eyeSpace": 50,
+        "jaw": 50,
+        "iris": "#ffffff",
+        "length": 50,
+        "volume": 50,
+        "hairColor": "#f6c6d6",
+        "cloth": "#ffffff",
+        "shoes": "#ffffff",
+        "size": 50,
+        "offset": 0,
+        "metal": "#8fefff",
+        "tilt": 0,
+        "turn": 0,
+        "nod": 0,
+        "armsAngle": 0,
+        "stance": 9,
+        "score": {
+          "base": "pose",
+          "cyclic": true,
+          "frames": 240,
+          "cycles": 1,
+          "lines": {
+            "C_Support": [
+              {
+                "f": 0,
+                "v": [
+                  100,
+                  100,
+                  0,
+                  0
+                ],
+                "e": 0
+              },
+              {
+                "f": 60,
+                "v": [
+                  100,
+                  100,
+                  27,
+                  42
+                ],
+                "e": 0
+              },
+              {
+                "f": 120,
+                "v": [
+                  100,
+                  100,
+                  5,
+                  85
+                ],
+                "e": 0
+              },
+              {
+                "f": 180,
+                "v": [
+                  100,
+                  100,
+                  27,
+                  42
+                ],
+                "e": 0
+              }
+            ],
+            "C_Hips": [
+              {
+                "f": 0,
+                "v": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "e": 0
+              },
+              {
+                "f": 60,
+                "v": [
+                  0,
+                  8,
+                  -4,
+                  -14,
+                  0,
+                  -6
+                ],
+                "e": 0
+              },
+              {
+                "f": 120,
+                "v": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "e": 0
+              },
+              {
+                "f": 180,
+                "v": [
+                  0,
+                  -8,
+                  4,
+                  14,
+                  0,
+                  -6
+                ],
+                "e": 0
+              }
+            ],
+            "C_Spine": [
+              {
+                "f": 0,
+                "v": [
+                  0,
+                  0,
+                  0
+                ],
+                "e": 0
+              },
+              {
+                "f": 60,
+                "v": [
+                  -15,
+                  5,
+                  4
+                ],
+                "e": 0
+              },
+              {
+                "f": 120,
+                "v": [
+                  -3,
+                  0,
+                  0
+                ],
+                "e": 0
+              },
+              {
+                "f": 180,
+                "v": [
+                  -15,
+                  -5,
+                  -4
+                ],
+                "e": 0
+              }
+            ],
+            "R_UpperArm": [
+              {
+                "f": 0,
+                "v": [
+                  0,
+                  0,
+                  0
+                ],
+                "e": 0
+              },
+              {
+                "f": 60,
+                "v": [
+                  12,
+                  22,
+                  44
+                ],
+                "e": 0
+              },
+              {
+                "f": 120,
+                "v": [
+                  4,
+                  19,
+                  23
+                ],
+                "e": 0
+              },
+              {
+                "f": 180,
+                "v": [
+                  13,
+                  16,
+                  19
+                ],
+                "e": 0
+              }
+            ],
+            "L_UpperArm": [
+              {
+                "f": 0,
+                "v": [
+                  0,
+                  0,
+                  0
+                ],
+                "e": 0
+              },
+              {
+                "f": 60,
+                "v": [
+                  13,
+                  16,
+                  19
+                ],
+                "e": 0
+              },
+              {
+                "f": 120,
+                "v": [
+                  4,
+                  19,
+                  23
+                ],
+                "e": 0
+              },
+              {
+                "f": 180,
+                "v": [
+                  12,
+                  22,
+                  44
+                ],
+                "e": 0
+              }
+            ],
+            "C_Head": [
+              {
+                "f": 0,
+                "v": [
+                  0,
+                  0,
+                  0
+                ],
+                "e": 0
+              },
+              {
+                "f": 60,
+                "v": [
+                  12,
+                  -16,
+                  3
+                ],
+                "e": 0
+              },
+              {
+                "f": 120,
+                "v": [
+                  3,
+                  0,
+                  0
+                ],
+                "e": 0
+              },
+              {
+                "f": 180,
+                "v": [
+                  12,
+                  16,
+                  -3
+                ],
+                "e": 0
+              }
+            ]
+          }
+        },
+        "weapon": 0
+      },
+      "clip": "wave",
+      "speed": 80,
+      "offset": 40,
+      "loop": true,
+      "delay": 0,
+      "hidden": false,
+      "from": {
+        "x": -110,
+        "z": -25,
+        "y": 0,
+        "yaw": 19,
+        "scale": 100
+      },
+      "to": null
+    },
+    {
+      "state": {
+        "weapon": 0,
+        "weaponColor": "#66faff",
+        "neckLength": 66,
+        "neckWidth": 27,
+        "torsoLength": 58,
+        "ribWidth": 44,
+        "ribDepth": 50,
+        "belly": 50,
+        "bustLift": 50,
+        "bustSpacing": 50,
+        "gluteLift": 50,
+        "upperArm": 50,
+        "forearm": 50,
+        "thigh": 26,
+        "calf": 54,
+        "faceWidth": 37,
+        "faceLength": 50,
+        "cheekbones": 71,
+        "cheeks": 50,
+        "chinWidth": 33,
+        "chinLength": 61,
+        "earSize": 50,
+        "eyeWidth": 69,
+        "eyeLevel": 50,
+        "eyeTilt": 88,
+        "browLevel": 40,
+        "browTilt": 75,
+        "browWidth": 50,
+        "noseLevel": 50,
+        "noseWidth": 50,
+        "noseDepth": 68,
+        "mouthWidth": 67,
+        "mouthLevel": 50,
+        "lipCurve": 62,
+        "irisSize": 39,
+        "lookX": -7,
+        "lookY": 4,
+        "splitIris": 1,
+        "irisRight": "#78f5cc",
+        "blush": 60,
+        "freckles": 51,
+        "lipTint": 57,
+        "makeupColor": "#dc5474",
+        "muscleVolume": 0,
+        "muscleLength": 50,
+        "fatAmount": 0,
+        "fatDistribution": 50,
+        "outer": 3,
+        "footwear": 3,
+        "hosiery": 2,
+        "gloves": 2,
+        "coatColor": "#4469b3",
+        "accent": "#b1e9ff",
+        "sockColor": "#302d4d",
+        "gloveColor": "#30304d",
+        "weave": 1,
+        "motif": 4,
+        "motifArea": 3,
+        "motifSize": 115,
+        "motifOpacity": 44,
+        "motifColor": "#fff2d6",
+        "coatLength": 39,
+        "sleeveWidth": 50,
+        "coatFit": 62,
+        "skirtLength": 64,
+        "skirtFlare": 58,
+        "bootHeight": 62,
+        "fabricWeight": 67,
+        "fabricMotion": 75,
+        "softMotion": 85,
+        "bustMotion": 100,
+        "damping": 52,
+        "rollL": 0,
+        "rollR": 0,
+        "bendL": 0,
+        "bendR": 0,
+        "gripL": 15,
+        "gripR": 15,
+        "fan": 12,
+        "hairMotion": 72,
+        "innerTop": "#c3aeff",
+        "innerBottom": "#a28adf",
+        "trimColor": "#fff9f4",
+        "print": 1,
+        "printArea": 0,
+        "printSize": 85,
+        "trimWidth": 40,
+        "name": "Сора",
+        "base": 3,
+        "outfit": 20,
+        "hair": 5,
+        "item": 0,
+        "pose": 1,
+        "height": 168,
+        "head": 41,
+        "shoulders": 35,
+        "bustSize": 38,
+        "bustVolume": 50,
+        "waist": 27,
+        "hips": 41,
+        "legs": 91,
+        "arms": 65,
+        "skin": "#ffffff",
+        "gluteSize": 50,
+        "gluteVolume": 50,
+        "bottom": 15,
+        "bottomColor": "#ffffff",
+        "expression": 0,
+        "emotion": 80,
+        "smile": 60,
+        "mouth": 0,
+        "eyes": 32,
+        "eyeSpace": 50,
+        "jaw": 28,
+        "iris": "#ffdaad",
+        "length": 50,
+        "volume": 50,
+        "hairColor": "#b8a1f5",
+        "cloth": "#ffffff",
+        "shoes": "#ffffff",
+        "size": 50,
+        "offset": 0,
+        "metal": "#8fefff",
+        "tilt": 0,
+        "turn": 0,
+        "nod": 0,
+        "armsAngle": 0,
+        "stance": 4,
+        "looks": [
+          {
+            "title": "Полёт",
+            "outfit": {
+              "outfit": 16,
+              "bottom": 11,
+              "cloth": "#ffffff",
+              "bottomColor": "#ffffff",
+              "shoes": "#ffffff",
+              "innerTop": "#c3aeff",
+              "innerBottom": "#a28adf",
+              "trimColor": "#fff9f4",
+              "print": 1,
+              "printArea": 0,
+              "printSize": 85,
+              "trimWidth": 40,
+              "outer": 1,
+              "footwear": 4,
+              "hosiery": 0,
+              "gloves": 1,
+              "coatColor": "#f6f4ea",
+              "accent": "#54f2ef",
+              "sockColor": "#302d4d",
+              "gloveColor": "#30304d",
+              "weave": 0,
+              "motif": 0,
+              "motifArea": 0,
+              "motifSize": 100,
+              "motifOpacity": 55,
+              "motifColor": "#fff2d6",
+              "coatLength": 50,
+              "sleeveWidth": 50,
+              "coatFit": 50,
+              "skirtLength": 50,
+              "skirtFlare": 50,
+              "bootHeight": 50,
+              "fabricWeight": 50
+            }
+          },
+          {
+            "title": "Камелия",
+            "outfit": {
+              "outfit": 17,
+              "bottom": 12,
+              "cloth": "#ffffff",
+              "bottomColor": "#ffffff",
+              "shoes": "#ffffff",
+              "innerTop": "#c3aeff",
+              "innerBottom": "#a28adf",
+              "trimColor": "#fff9f4",
+              "print": 1,
+              "printArea": 0,
+              "printSize": 85,
+              "trimWidth": 40,
+              "outer": 2,
+              "footwear": 2,
+              "hosiery": 0,
+              "gloves": 0,
+              "coatColor": "#a62e56",
+              "accent": "#ffd48c",
+              "sockColor": "#302d4d",
+              "gloveColor": "#30304d",
+              "weave": 0,
+              "motif": 0,
+              "motifArea": 0,
+              "motifSize": 100,
+              "motifOpacity": 55,
+              "motifColor": "#fff2d6",
+              "coatLength": 50,
+              "sleeveWidth": 50,
+              "coatFit": 50,
+              "skirtLength": 50,
+              "skirtFlare": 50,
+              "bootHeight": 50,
+              "fabricWeight": 50
+            }
+          },
+          {
+            "title": "Северное сияние",
+            "outfit": {
+              "outfit": 20,
+              "bottom": 15,
+              "cloth": "#ffffff",
+              "bottomColor": "#ffffff",
+              "shoes": "#ffffff",
+              "innerTop": "#c3aeff",
+              "innerBottom": "#a28adf",
+              "trimColor": "#fff9f4",
+              "print": 1,
+              "printArea": 0,
+              "printSize": 85,
+              "trimWidth": 40,
+              "outer": 3,
+              "footwear": 3,
+              "hosiery": 2,
+              "gloves": 2,
+              "coatColor": "#4469b3",
+              "accent": "#b1e9ff",
+              "sockColor": "#302d4d",
+              "gloveColor": "#30304d",
+              "weave": 1,
+              "motif": 4,
+              "motifArea": 3,
+              "motifSize": 115,
+              "motifOpacity": 44,
+              "motifColor": "#fff2d6",
+              "coatLength": 39,
+              "sleeveWidth": 50,
+              "coatFit": 62,
+              "skirtLength": 64,
+              "skirtFlare": 58,
+              "bootHeight": 62,
+              "fabricWeight": 67
+            }
+          }
+        ]
+      },
+      "clip": "dance",
+      "speed": 96,
+      "offset": 31,
+      "loop": true,
+      "delay": 0,
+      "hidden": false,
+      "from": {
+        "x": 0,
+        "z": 24,
+        "y": 0,
+        "yaw": 0,
+        "scale": 100
+      },
+      "to": null
+    },
+    {
+      "state": {
+        "weapon": 0,
+        "weaponColor": "#66faff",
+        "neckLength": 66,
+        "neckWidth": 27,
+        "torsoLength": 58,
+        "ribWidth": 44,
+        "ribDepth": 50,
+        "belly": 50,
+        "bustLift": 50,
+        "bustSpacing": 50,
+        "gluteLift": 50,
+        "upperArm": 50,
+        "forearm": 50,
+        "thigh": 26,
+        "calf": 54,
+        "faceWidth": 37,
+        "faceLength": 50,
+        "cheekbones": 71,
+        "cheeks": 50,
+        "chinWidth": 33,
+        "chinLength": 61,
+        "earSize": 50,
+        "eyeWidth": 69,
+        "eyeLevel": 50,
+        "eyeTilt": 88,
+        "browLevel": 40,
+        "browTilt": 75,
+        "browWidth": 50,
+        "noseLevel": 50,
+        "noseWidth": 50,
+        "noseDepth": 68,
+        "mouthWidth": 67,
+        "mouthLevel": 50,
+        "lipCurve": 62,
+        "irisSize": 39,
+        "lookX": -7,
+        "lookY": 4,
+        "splitIris": 1,
+        "irisRight": "#78f5cc",
+        "blush": 60,
+        "freckles": 51,
+        "lipTint": 57,
+        "makeupColor": "#dc5474",
+        "muscleVolume": 0,
+        "muscleLength": 50,
+        "fatAmount": 0,
+        "fatDistribution": 50,
+        "fabricMotion": 75,
+        "softMotion": 85,
+        "bustMotion": 100,
+        "damping": 52,
+        "rollL": 0,
+        "rollR": 0,
+        "bendL": 0,
+        "bendR": 0,
+        "gripL": 15,
+        "gripR": 15,
+        "fan": 12,
+        "hairMotion": 72,
+        "innerTop": "#c3aeff",
+        "innerBottom": "#a28adf",
+        "trimColor": "#fff9f4",
+        "print": 1,
+        "printArea": 0,
+        "printSize": 85,
+        "trimWidth": 40,
+        "name": "Юки",
+        "base": 2,
+        "outfit": 2,
+        "hair": 7,
+        "item": 5,
+        "pose": 1,
+        "height": 168,
+        "head": 41,
+        "shoulders": 35,
+        "bustSize": 38,
+        "bustVolume": 50,
+        "waist": 27,
+        "hips": 41,
+        "legs": 91,
+        "arms": 65,
+        "skin": "#ffffff",
+        "gluteSize": 50,
+        "gluteVolume": 50,
+        "bottom": 0,
+        "bottomColor": "#ffffff",
+        "expression": 0,
+        "emotion": 80,
+        "smile": 52,
+        "mouth": 0,
+        "eyes": 32,
+        "eyeSpace": 50,
+        "jaw": 28,
+        "iris": "#ffdaad",
+        "length": 50,
+        "volume": 50,
+        "hairColor": "#bfecf2",
+        "cloth": "#ffffff",
+        "shoes": "#ffffff",
+        "size": 50,
+        "offset": 0,
+        "metal": "#8fefff",
+        "tilt": 3,
+        "turn": 0,
+        "nod": 0,
+        "armsAngle": 0,
+        "stance": 4,
+        "score": {
+          "base": "run",
+          "frames": 140,
+          "cycles": 3,
+          "lines": {
+            "C_Head": [
+              {
+                "f": 0,
+                "v": [
+                  0,
+                  0,
+                  0
+                ],
+                "e": 0
+              },
+              {
+                "f": 40,
+                "v": [
+                  4,
+                  -31,
+                  -5
+                ],
+                "e": 6,
+                "curve": [
+                  0.32,
+                  0.1,
+                  0.68,
+                  0.92
+                ]
+              },
+              {
+                "f": 77,
+                "v": [
+                  -4,
+                  12,
+                  4
+                ],
+                "e": 0
+              },
+              {
+                "f": 112,
+                "v": [
+                  2,
+                  8,
+                  2
+                ],
+                "e": 0
+              }
+            ],
+            "C_Chest": [
+              {
+                "f": 0,
+                "v": [
+                  0,
+                  0,
+                  0
+                ],
+                "e": 0
+              },
+              {
+                "f": 39,
+                "v": [
+                  3,
+                  -7,
+                  -3
+                ],
+                "e": 0
+              },
+              {
+                "f": 90,
+                "v": [
+                  1,
+                  6,
+                  2
+                ],
+                "e": 0
+              }
+            ],
+            "C_Emotion": [
+              {
+                "f": 0,
+                "v": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "e": 0
+              },
+              {
+                "f": 40,
+                "v": [
+                  0,
+                  40,
+                  0,
+                  0,
+                  0
+                ],
+                "e": 0
+              }
+            ]
+          },
+          "cyclic": true,
+          "settings": {
+            "C_Head": {
+              "locked": false,
+              "solo": false,
+              "muted": false,
+              "weight": 88
+            }
+          },
+          "markers": [
+            {
+              "f": 35,
+              "label": "Поворот"
+            }
+          ],
+          "fade": 22,
+          "title": "Бег с поворотом"
+        },
+        "reel": {
+          "before": [
+            {
+              "base": "walk",
+              "frames": 140,
+              "cycles": 2,
+              "lines": {},
+              "cyclic": true
+            }
+          ],
+          "after": [
+            {
+              "base": "wave",
+              "frames": 192,
+              "cycles": 1,
+              "lines": {},
+              "cyclic": true
+            }
+          ]
+        },
+        "series": [],
+        "spearSeries": [],
+        "boxingSeries": [],
+        "clawSeries": [],
+        "knifeSeries": [],
+        "starSeries": [],
+        "pistolSeries": [],
+        "carbineSeries": [],
+        "rifleSeries": [],
+        "launcherSeries": []
+      },
+      "clip": "dance",
+      "speed": 96,
+      "offset": 78,
+      "loop": true,
+      "delay": 0,
+      "hidden": false,
+      "from": {
+        "x": 110,
+        "z": -20,
+        "y": 0,
+        "yaw": -22,
+        "scale": 100
+      },
+      "to": null
+    }
+  ],
+  "seconds": 8,
+  "frame": 0,
+  "loop": true,
+  "camera": {
+    "angle": 0,
+    "pitch": 4,
+    "zoom": 98,
+    "pan": 0,
+    "level": 92
+  },
+  "end": {
+    "angle": 14,
+    "pitch": 4,
+    "zoom": 102,
+    "pan": 0,
+    "level": 92
+  },
+  "look": {
+    "format": 3,
+    "size": 1,
+    "scene": 0,
+    "light": 0,
+    "blur": 14,
+    "shade": 90,
+    "shadow": 65,
+    "rim": 90
+  },
+  "roundTrip": true
+}

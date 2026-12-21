@@ -1,0 +1,109 @@
+#sprites[hidden]{display:none}
+#sprites{display:grid;grid-template-columns:minmax(0,1fr) var(--panel);height:calc(100dvh - var(--header))}
+#spriteStage{display:flex;flex-direction:column;min-width:0;min-height:0;background:radial-gradient(ellipse at center,#302d43,#101019);user-select:none;overflow:hidden}
+.sp-bar,.sp-tools,.sp-strip,#spAngles,.sp-fields,.sp-paint,.sp-check{display:flex;align-items:center;gap:8px}
+.sp-bar,.sp-strip{padding:14px 22px}
+.sp-tools{margin-left:auto;gap:4px}
+#spSize,#spCounter,#spStatus{font-size:13px;font-variant-numeric:tabular-nums;color:#c7c1d9;white-space:nowrap}
+#spCounter{text-align:right;min-width:53px}
+#spStatus{text-align:center;padding:0 12px 14px;min-height:30px;white-space:normal}
+#spriteStage button,.sp-paint button{height:34px;min-width:34px;border-radius:8px;color:#c7c3d7}
+#spriteStage button svg{width:17px}
+#sprites button[aria-pressed=true]{color:#e3d6ff;background-color:#473b61;border-color:#ac8bed}
+#sprites select,#sprites input[type=number]{background:#292935;border:1px solid #49475a;min-width:0;padding:7px 10px;border-radius:8px;font:600 13px 'Manrope Variable',sans-serif;color:#eeeafc}
+#spriteStage select{max-width:145px}
+#spViewport{flex:1;display:flex;overflow:auto;min-height:0;scrollbar-color:#555168 #14141e;scrollbar-width:thin}
+#spPaper{position:relative;flex:none;margin:auto;box-shadow:0 6px 25px #0005,0 0 0 1px #ffffff26;background:repeating-conic-gradient(#484654 0 25%,#393844 0 50%) 0 0/24px 24px}
+#spCanvas{width:100%;height:100%;display:block;image-rendering:pixelated}
+#spPaper.drawing canvas{touch-action:none;cursor:crosshair}
+#spPaper.grid:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(to right,#ffffff26 1px,transparent 1px),linear-gradient(to bottom,#ffffff26 1px,transparent 1px);background-size:var(--step) var(--step)}
+#spPaper.pivot i{position:absolute;left:var(--pivot-x);top:var(--pivot-y);width:15px;height:15px;transform:translate(-50%,-50%);background:linear-gradient(#ffdd76,#ffdd76) center/2px 100% no-repeat,linear-gradient(#ffdd76,#ffdd76) center/100% 2px no-repeat;pointer-events:none;filter:drop-shadow(0 1px 2px #000)}
+#spAngles{margin:12px auto 0;justify-content:center;max-width:100%;gap:5px}
+#spAngles button{padding:0 11px;background:#ffffff0b;font-size:12px}
+.sp-strip{margin:0 auto;width:min(100%,760px);gap:5px;padding-block:10px}
+.sp-strip input{min-width:0;flex:1}
+#spPlay{background:#403659}
+#spriteWorkspace{min-width:0}
+#spTabs{height:clamp(60px,8vh,84px);flex:none;padding:0 6px;background:#14141e;border-bottom:1px solid var(--edge)}
+#spTabs button{flex:1;flex-direction:column;height:100%;font-size:11px;color:#abaabb;gap:6px;min-width:0}
+#sprites #spTabs button[aria-pressed=true]{background:linear-gradient(transparent,#996fff1a);box-shadow:inset 0 -3px var(--lilac)}
+#spPanel{overflow-y:auto;scrollbar-color:#474756 transparent;scrollbar-width:thin;flex:1;padding:0 var(--pad)}
+#spPanel .chips{margin:0;gap:6px}
+#spPanel .chips button{font-size:12px;padding:8px 5px;flex:auto}
+.sp-fields label{flex:1;min-width:0;display:grid;gap:6px;color:#c3bfd5;font-size:12px}
+#sprites .sp-fields input{width:100%}
+.sp-fields,.sp-paint,.sp-swatches,.sp-check{margin-block:12px 0}
+#spPanel .sp-check{cursor:pointer;gap:10px;padding-block:4px;font-size:14px}
+.sp-check:has(:disabled){opacity:.5}
+#spPanel input[type=checkbox]{width:17px;height:17px;accent-color:var(--lilac);margin:0}
+.sp-note{font-size:12px;line-height:1.55;color:#b9b5ce;margin:12px 0 0}
+.sp-clips{display:grid;gap:6px}
+.sp-clips button{border:1px solid #ffffff14;border-radius:9px;justify-content:flex-start;background:#252431;padding:8px 12px;font-size:13px;white-space:normal;text-align:left}
+.sp-clips b{width:21px;height:21px;border-radius:6px;background:#ffffff14;display:grid;place-items:center}
+.sp-clips small{margin-left:auto;color:#c1b9d1;white-space:nowrap}
+.sp-swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(29px,1fr));gap:7px}
+#sprites .sp-swatches button{aspect-ratio:1;border-radius:7px;background:var(--sw);box-shadow:inset 0 0 0 1px #ffffff22}
+.sp-swatches [aria-pressed=true]{outline:2px solid #d6bcff;outline-offset:2px}
+.sp-paint{margin-bottom:14px;font-size:13px}
+.sp-paint span{margin-right:auto}
+#spPanel input[type=color]{background:transparent;width:50px;height:35px;border:none;padding:0}
+#spPanel button.outline{width:100%;margin-top:12px;font-size:13px}
+#spriteWorkspace footer button{flex:1;min-width:0;height:41px;font-size:13px}
+@media(min-width:1011px) and (max-width:1330px){
+  header #modes button{padding-inline:7px;font-size:13px;gap:5px}
+  header>.divider{margin:0 10px}
+  #actions .divider{margin:0 3px}
+}
+@media(min-width:1011px) and (max-width:1140px){
+  #actions #save span,#actions #export span,#actions #export svg:last-child{display:none}
+  #actions #save,#actions #export{padding:0;width:38px}
+}
+@media(min-width:636px) and (max-width:1010px){
+  header #modes button{font-size:12px;padding:0 5px}
+  header #modes button svg{display:none}
+}
+@media(min-width:636px) and (max-width:768px){
+  header #modes button{font-size:11px;padding:0 4px}
+  header #actions button,header #actions .primary,header #actions .outline{width:28px;margin-left:0}
+  header #actions{gap:1px}
+  header .brand{font-size:0;gap:0}
+}
+@media(max-width:930px){
+  #spTabs button{font-size:10px}
+  .sp-bar,.sp-strip{padding:7px 11px;gap:4px}
+  #spriteStage select{max-width:108px;padding-inline:5px;font-size:12px}
+  #spriteStage button{min-width:28px;height:30px}
+  #spAngles button{font-size:11px;padding:0 6px}
+}
+@media(max-width:760px){
+  #sprites{grid-template-columns:100%;grid-template-rows:51% 49%}
+  #spTabs{height:46px}
+  #spTabs button{gap:3px}
+  #spTabs svg{width:16px;height:16px}
+  #spStatus{padding-bottom:4px;min-height:18px;font-size:11px}
+  #spriteWorkspace footer{padding:8px 14px}
+  #spriteWorkspace footer button{height:35px;padding:0 5px;font-size:12px}
+  #spSize,#spCounter{font-size:11px}
+  #spAngles{margin-top:4px;gap:3px}
+  .sp-strip,.sp-bar{padding:4px 8px;gap:4px}
+  #spAngles button{height:25px;padding:0 5px}
+}
+@media(max-width:530px){
+  header #modes button svg{display:none}
+  header #modes button{font-size:11px;padding:0 2px}
+  #spSize{display:none}
+}
+@media(max-width:420px){
+  #modes #editor span{font-size:0}
+  #modes #editor span:after{content:"Персонаж";font-size:11px}
+  #spTabs button{font-size:9px}
+}
+@media(max-height:620px) and (orientation:landscape){
+  #sprites{grid-template-columns:minmax(0,1fr) var(--panel);grid-template-rows:100%}
+}
+.sp-source{display:flex;align-items:center;gap:12px;font-size:13px;color:#ded6fa}
+.sp-source strong{overflow-wrap:anywhere;flex:1}
+#spPanel .sp-source button{width:auto;margin:0;padding:0 12px}
+#spPanel #spLast,.sp-clips button{overflow-wrap:anywhere;white-space:normal;height:auto;min-height:36px}
+.sp-clips{grid-template-columns:minmax(0,1fr)}
+.sp-clips b{flex:none}

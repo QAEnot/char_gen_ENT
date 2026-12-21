@@ -40,7 +40,8 @@ export default async function(p,fs){
   assert.equal(await read('bustVolume'),'75')
   assert.equal(await read('gluteSize'),'70')
   assert.equal(await read('gluteVolume'),'30')
-  await p.click('.reset')
+  await p.click('[data-reset^=bustSize]')
+  await p.click('[data-reset^=hips]')
   for(const k of keys)assert.equal(await read(k),'50')
 
   // Read only exported positions. Separate changes must affect independent axes.

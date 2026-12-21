@@ -1,12 +1,14 @@
+import {prepareShell} from './garment-shell.js'
+import {designs,firstDesign,skirted,loose,designedTop,designedBottom,designedSkirt,finishFabric,jacket,shoe,details as legwear,hex} from './atelier.js'
 import {layers,isLayer,layerFabric} from './underwear.js'
-import {CanvasTexture,SRGBColorSpace,MathUtils} from 'three'
+import {DataTexture,RedFormat,NearestFilter,CanvasTexture,SRGBColorSpace,MathUtils} from 'three'
 
 // All separates use the same skinned pattern block. Coordinates are in the
 // unposed mesh, so prints stay attached when a joint or proportion changes.
 export const modularStart=5
-export const tops=['Бомбер','Морской','Вело','Аква','Гибискус','Рашгард','Майка','Сакура',...layers.map(l=>l.top)]
-export const bottoms=['Шотландка','Плиссе','Легинсы','Аква','Шорты','Сёрф','Деним','Полночь',...layers.map(l=>l.bottom)]
-export const collections=['Колледж','Круиз','Спринт','Океан','Малибу','Лагуна','Лимонад','Ханами',...layers.map(l=>l.name)]
+export const tops=['Бомбер','Морской','Вело','Аква','Гибискус','Рашгард','Майка','Сакура',...layers.map(l=>l.top),...designs.map(l=>l.top)]
+export const bottoms=['Шотландка','Плиссе','Легинсы','Аква','Шорты','Сёрф','Деним','Полночь',...layers.map(l=>l.bottom),...designs.map(l=>l.bottom)]
+export const collections=['Колледж','Круиз','Спринт','Океан','Малибу','Лагуна','Лимонад','Ханами',...layers.map(l=>l.name),...designs.map(l=>l.name)]
 export const modular=s=>s.outfit>=modularStart
 export const separate=(top,bottom)=>({outfit:modularStart+top,bottom})
 
@@ -166,7 +168,9 @@ function fabricBottom(id,x,y,z){
 
 // Rasterize bind-space surface positions into UV texels once per pattern.
 // This avoids per-frame shader tricks and embeds the same texture in GLB.
-function pattern(mesh,hips,res){
+export const fabricMasks=new WeakMap()
+const SKIN=0x1000000
+function pattern(mesh,hips,res,classify=false){
   const {geometry:g}=mesh
   const {position,uv}=g.attributes,idx=g.index.array
   const coords=new Float32Array(res*res*3)
@@ -200,6 +204,12 @@ function pattern(mesh,hips,res){
   tex.anisotropy=4
   tex.colorSpace=SRGBColorSpace
   mesh.material.map=tex
+  let mask
+  if(classify){
+    mask=new DataTexture(new Uint8Array(res*res),res,res,RedFormat)
+    mask.magFilter=mask.minFilter=NearestFilter
+    fabricMasks.set(mesh,mask)
+  }
   // Precompute the gutters once. Only copy colors when dyes change.
   const filled=occupied.slice(), copies=[]
   for(let pass=1;pass<=4;pass++){
@@ -223,10 +233,16 @@ function pattern(mesh,hips,res){
       if(!occupied[t])continue
       const i=t*3,k=t*4
       const col=paint(coords[i],coords[i+1],coords[i+2])
-      rgba[k]=col>>16;rgba[k+1]=col>>8&255;rgba[k+2]=col&255;rgba[k+3]=255
+      if(mask)mask.image.data[t]=col&SKIN?0:255
+      rgba[k]=col>>16&255;rgba[k+1]=col>>8&255;rgba[k+2]=col&255;rgba[k+3]=col===null?0:255
     }
     const words=new Uint32Array(rgba.buffer)
     for(let i=0;i<edges.length;i+=2)words[edges[i]]=words[edges[i+1]]
+    if(mask){
+      const ids=mask.image.data
+      for(let i=0;i<edges.length;i+=2)ids[edges[i]]=ids[edges[i+1]]
+      mask.needsUpdate=true
+    }
     ctx.putImageData(pixels,0,0)
     tex.needsUpdate=true
     last=key
@@ -235,19 +251,36 @@ function pattern(mesh,hips,res){
 
 export function prepareWardrobe(rig){
   const [body,shirt,bow,pleats,shoes]=rig.body.children
+  const boots=prepareShell(body,false),cuffs=prepareShell(body,true)
+  shirt.material.alphaTest=.5
   const y=rig.bone('Hips').position.y
-  const baseMap=pattern(body,y,1024),shirtMap=pattern(shirt,y,768)
+  const baseMap=pattern(body,y,1024,true),shirtMap=pattern(shirt,y,768)
   const skirtMap=pattern(pleats,y,768),shoeMap=pattern(shoes,y,384)
   const vertices=mesh=>Array.from(new Set(mesh.geometry.index.array),v=>3*v)
-  const upper=vertices(shirt),lower=vertices(pleats),legs=vertices(body)
+  const upper=vertices(shirt),lower=vertices(pleats),legs=vertices(body),sole=vertices(shoes)
   const smooth=MathUtils.smoothstep
   rig.fit=(s,base,pos)=>{
     const top=s.outfit-modularStart
     // Work on the same position attribute as the body morphs. Shape sleeves,
     // waistband and hem in bind space without changing the joint weights.
+    const outer=s.outer
+    const width=(s.sleeveWidth-50)/50,fit=(s.coatFit-50)/50
     for(const i of upper){
       const u=Math.abs(base[i]),h=base[i+1]-y
-      if(top===7||top===0){
+      if(outer||loose(top)){
+        const arm=smooth(u,.123,.175)*smooth(h,.19,.272)
+        const bulk=(outer?[0,.22,.59,.31,0][outer]:0)+width*.23
+        const flare=arm*smooth(u,.14,.251)*bulk
+        pos[i+1]+=(h-.35)*flare
+        pos[i+2]*=1+flare
+        const taper=(1-smooth(h,.153,.351))*(1-arm)
+        const room=taper*(.093*fit+(outer?.055:0))
+        pos[i]*=1+room
+        pos[i+2]*=1+room
+        const hem=1-smooth(h,0,.263)
+        pos[i+1]+=hem*((outer?[0,.056,-.028,.018,.009][outer]:0)-.071*(s.coatLength-50)/50)
+      }
+      if(!outer&&(top===7||top===0)){
         if(u>.144&&h>.22){
           const flare=smooth(u,.144,.247)*(top===7?.49:.13)
           pos[i+1]+=(h-.35)*flare
@@ -260,18 +293,31 @@ export function prepareWardrobe(rig){
     }
     for(const i of lower){
       const hem=smooth(y-base[i+1],0,.2)
-      const flare=hem*(s.bottom===7?.19:s.bottom===5?.10:.04)
+      const extra=s.bottom===12?.078+.068*Math.sin(base[i]*7):s.bottom===14?.125:s.bottom===15?.024:s.bottom===7?.084:0
+      const length=extra+.11*(s.skirtLength-50)/50
+      const flare=hem*((s.bottom===7?.19:s.bottom===5?.10:.04)+.25*(s.skirtFlare-50)/50+.8*Math.max(0,length))
       pos[i]*=1+flare;pos[i+2]*=1+flare
-      if(s.bottom===7)pos[i+1]-=.084*hem
+      pos[i+1]-=hem*length
     }
-    if(s.bottom===4||s.bottom===6){
+    if(s.footwear){
+      for(const i of sole){
+        const h=base[i+1],side=Math.sign(base[i])
+        const rise=s.footwear===1?.011:.018
+        pos[i+1]+=rise*smooth(h,.015,.089)
+        pos[i]+=(base[i]-side*.049)*(s.footwear===1?.07:.12)
+        pos[i+2]+=Math.min(0,base[i+2])*.044
+      }
+    }
+    if(s.bottom===4||s.bottom===6||s.bottom===11||s.bottom===16){
       for(const i of legs){
         const h=y-base[i+1]
-        const puff=smooth(h,.06,.19)*(1-smooth(h,.225,.293))
+        const puff=smooth(h,.06,.19)*(1-smooth(h,.225,s.bottom>=11?.405:.293))
         pos[i]+=puff*base[i]*.087
         pos[i+2]*=1+.22*puff
       }
     }
+    boots(s,base)
+    cuffs(s,base)
   }
   const attach=(mesh,show)=>{
     if(show&&!mesh.parent)rig.body.add(mesh)
@@ -282,37 +328,64 @@ export function prepareWardrobe(rig){
     const top=s.outfit-modularStart, bottom=s.bottom
     const inner=isLayer(top)||isLayer(bottom)
     const details=inner?[s.innerTop,s.innerBottom,s.trimColor,s.print,s.printArea,s.printSize,s.trimWidth]:[]
-    const fabricKey=[top,bottom,s.skin,s.cloth,s.bottomColor,...details].join('/')
-    const key=fabricKey+'/'+s.shoes
+    const weaveKey=[s.weave,s.motif,s.motifArea,s.motifSize,s.motifOpacity,s.motifColor].join('/')
+    const fabricKey=[top,bottom,s.skin,s.cloth,s.bottomColor,s.accent,s.hosiery,s.sockColor,s.gloves,s.gloveColor,!!s.outer,...details,weaveKey].join('/')
+    const coatKey=[top,s.cloth,s.outer,s.coatColor,s.accent,weaveKey].join('/')
+    const shoeKey=[top,s.shoes,s.footwear,s.accent].join('/')
+    const key=[fabricKey,coatKey,shoeKey].join('/')
     if(previous===key)return
-    const a=dye(s.cloth),b=dye(s.bottomColor),skin=dye(s.skin),shoe=dye(s.shoes)
-    const hasSkirt=[0,1,5,7].includes(bottom)
-    attach(shirt,top<2||top===7)
-    attach(bow,top===1)
+    const a=dye(s.cloth),b=dye(s.bottomColor),skin=dye(s.skin),shoeDye=dye(s.shoes)
+    const hasSkirt=skirted(bottom),accent=hex(s.accent),coat=hex(s.coatColor)
+    const finish=finishFabric(s),accessory=legwear(s)
+    attach(shirt,loose(top)||s.outer)
+    attach(bow,top===1&&!s.outer)
     attach(pleats,hasSkirt)
-    if(shirt.parent)shirtMap(top+s.cloth,(x,y,z)=>tintRGB(blazer(top,x,y,z),...a))
-    if(hasSkirt)skirtMap(bottom+s.bottomColor,(x,y,z)=>tintRGB(skirt(bottom,x,y,z),...b))
+    if(shirt.parent)shirtMap(coatKey,(x,y,z)=>{
+      const shade=s.outer?jacket(s.outer,x,y,z,coat,accent):tintRGB(blazer(top,x,y,z),...a)
+      return finish(shade,x,y,z,s.outer?3:1)
+    })
+    if(hasSkirt)skirtMap([bottom,s.bottomColor,s.accent,weaveKey].join('/'),(x,y,z)=>{
+      const shade=bottom>=firstDesign?designedSkirt(bottom,x,y,z,accent):skirt(bottom,x,y,z)
+      return finish(tintRGB(shade,...b),x,y,z,2)
+    })
     bow.material.color.set('#ffffff')
     const seam=top===3&&bottom===3 ? .015 : .079
     const layer=inner&&layerFabric(s,top,bottom)
     baseMap(fabricKey,(x,y,z)=>{
-      const upper=y>seam
-      if(isLayer(upper?top:bottom)){
+      const upper=y>seam,id=upper?top:bottom
+      if(upper&&s.gloves){
+        const glove=accessory(x,y,z)
+        if(glove!==null)return glove
+      }
+      if(isLayer(id)){
         const color=layer(x,y,z,upper)
         if(color!==null)return color
       }else{
-        const shade=upper?fabricTop(top,x,y,z):fabricBottom(bottom,x,y,z)
-        if(shade)return tintRGB(shade,...(upper?a:b))
+        let shade
+        if(upper){
+          if(id>=firstDesign)shade=designedTop(id,x,y,z,accent)
+          else if(s.outer&&loose(id))shade=y<=.398&&Math.abs(x)<.229?blazer(id,x,y,z):0
+          else shade=fabricTop(id,x,y,z)
+        }else{
+          shade=id>=firstDesign?designedBottom(id,x,y,z,accent):fabricBottom(id,x,y,z)
+          if(s.hosiery&&[0,1,7].includes(id)&&y<-.155)shade=0
+        }
+        if(shade)return finish(tintRGB(shade,...(upper?a:b)),x,y,z,upper?1:2)
+      }
+      if(!upper&&s.hosiery){
+        const sock=accessory(x,y,z)
+        if(sock!==null)return sock
       }
       const blush=1-smooth(Math.abs(y+.46),0,.085)
       const warm=0xff0000|(224-10*blush)<<8|(208-8*blush)
-      return tintRGB(warm,...skin)
+      return SKIN|tintRGB(warm,...skin)
     })
-    shoeMap(top+s.shoes,(x,y,z)=>{
+    shoeMap(shoeKey,(x,y,z)=>{
       const h=y+rig.bone('Hips').userData.rest.y
-      const accent=[coral,gold,violet,blue,coral,mint,gold,coral,0xa28adf,mint,0x849fe8][top]
-      const c=h<.021?ink:h<.032?white:stripe(z-.44*h,-.07,.009)?accent:top>=3&&top!==6?ink:white
-      return tintRGB(c,...shoe)
+      if(s.footwear)return tintRGB(shoe(s.footwear,x,h,z,accent),...shoeDye)
+      const trim=[coral,gold,violet,blue,coral,mint,gold,coral,0xa28adf,mint,0x849fe8][top]??accent
+      const c=h<.021?ink:h<.032?white:stripe(z-.44*h,-.07,.009)?trim:top>=3&&top!==6?ink:white
+      return tintRGB(c,...shoeDye)
     })
     previous=key
   }

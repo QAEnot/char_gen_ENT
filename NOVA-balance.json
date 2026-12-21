@@ -1,0 +1,327 @@
+{
+  "muscleVolume": 48,
+  "muscleLength": 50,
+  "fatAmount": 12,
+  "fatDistribution": 58,
+  "fabricMotion": 92,
+  "softMotion": 100,
+  "bustMotion": 100,
+  "damping": 48,
+  "rollL": 0,
+  "rollR": 0,
+  "bendL": 0,
+  "bendR": 0,
+  "gripL": 15,
+  "gripR": 15,
+  "fan": 12,
+  "hairMotion": 96,
+  "innerTop": "#c3aeff",
+  "innerBottom": "#a28adf",
+  "trimColor": "#fff9f4",
+  "print": 1,
+  "printArea": 0,
+  "printSize": 85,
+  "trimWidth": 40,
+  "name": "Перенос веса",
+  "base": 0,
+  "outfit": 0,
+  "hair": 9,
+  "item": 0,
+  "pose": 0,
+  "height": 168,
+  "head": 50,
+  "shoulders": 50,
+  "bustSize": 50,
+  "bustVolume": 50,
+  "waist": 42,
+  "hips": 55,
+  "legs": 56,
+  "arms": 50,
+  "skin": "#ffffff",
+  "gluteSize": 50,
+  "gluteVolume": 50,
+  "bottom": 0,
+  "bottomColor": "#ffffff",
+  "expression": 0,
+  "emotion": 80,
+  "smile": 22,
+  "mouth": 0,
+  "eyes": 50,
+  "eyeSpace": 50,
+  "jaw": 50,
+  "iris": "#ffffff",
+  "length": 50,
+  "volume": 50,
+  "hairColor": "",
+  "cloth": "#ffffff",
+  "shoes": "#ffffff",
+  "size": 50,
+  "offset": 0,
+  "metal": "#8fefff",
+  "tilt": 0,
+  "turn": 5,
+  "nod": 0,
+  "armsAngle": 0,
+  "stance": 9,
+  "score": {
+    "base": "pose",
+    "cyclic": true,
+    "frames": 240,
+    "cycles": 1,
+    "lines": {
+      "C_Support": [
+        {
+          "f": 0,
+          "v": [
+            100,
+            100,
+            0,
+            0
+          ],
+          "e": 0
+        },
+        {
+          "f": 60,
+          "v": [
+            100,
+            100,
+            27,
+            42
+          ],
+          "e": 0
+        },
+        {
+          "f": 120,
+          "v": [
+            100,
+            100,
+            5,
+            85
+          ],
+          "e": 0
+        },
+        {
+          "f": 180,
+          "v": [
+            100,
+            100,
+            27,
+            42
+          ],
+          "e": 0
+        }
+      ],
+      "C_Hips": [
+        {
+          "f": 0,
+          "v": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "e": 0
+        },
+        {
+          "f": 60,
+          "v": [
+            0,
+            8,
+            -4,
+            -14,
+            0,
+            -6
+          ],
+          "e": 0
+        },
+        {
+          "f": 120,
+          "v": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "e": 0
+        },
+        {
+          "f": 180,
+          "v": [
+            0,
+            -8,
+            4,
+            14,
+            0,
+            -6
+          ],
+          "e": 0
+        }
+      ],
+      "C_Spine": [
+        {
+          "f": 0,
+          "v": [
+            0,
+            0,
+            0
+          ],
+          "e": 0
+        },
+        {
+          "f": 60,
+          "v": [
+            -15,
+            5,
+            4
+          ],
+          "e": 0
+        },
+        {
+          "f": 120,
+          "v": [
+            -3,
+            0,
+            0
+          ],
+          "e": 0
+        },
+        {
+          "f": 180,
+          "v": [
+            -15,
+            -5,
+            -4
+          ],
+          "e": 0
+        }
+      ],
+      "R_UpperArm": [
+        {
+          "f": 0,
+          "v": [
+            0,
+            0,
+            0
+          ],
+          "e": 0
+        },
+        {
+          "f": 60,
+          "v": [
+            12,
+            22,
+            44
+          ],
+          "e": 0
+        },
+        {
+          "f": 120,
+          "v": [
+            4,
+            19,
+            23
+          ],
+          "e": 0
+        },
+        {
+          "f": 180,
+          "v": [
+            13,
+            16,
+            19
+          ],
+          "e": 0
+        }
+      ],
+      "L_UpperArm": [
+        {
+          "f": 0,
+          "v": [
+            0,
+            0,
+            0
+          ],
+          "e": 0
+        },
+        {
+          "f": 60,
+          "v": [
+            13,
+            16,
+            19
+          ],
+          "e": 0
+        },
+        {
+          "f": 120,
+          "v": [
+            4,
+            19,
+            23
+          ],
+          "e": 0
+        },
+        {
+          "f": 180,
+          "v": [
+            12,
+            22,
+            44
+          ],
+          "e": 0
+        }
+      ],
+      "C_Head": [
+        {
+          "f": 0,
+          "v": [
+            0,
+            0,
+            0
+          ],
+          "e": 0
+        },
+        {
+          "f": 60,
+          "v": [
+            12,
+            -16,
+            3
+          ],
+          "e": 0
+        },
+        {
+          "f": 120,
+          "v": [
+            3,
+            0,
+            0
+          ],
+          "e": 0
+        },
+        {
+          "f": 180,
+          "v": [
+            12,
+            16,
+            -3
+          ],
+          "e": 0
+        }
+      ]
+    }
+  },
+  "playback": {
+    "id": "custom",
+    "playing": false,
+    "progress": 0.25,
+    "speed": 1,
+    "loop": true,
+    "weapon": 0
+  },
+  "weapon": 0
+}

@@ -170,7 +170,15 @@ export function alignSpear(b,prop,m){
   prop.quaternion.copy(gripFrame(1))
   prop.position.copy(lead)
   prop.scale.setScalar(1)
-  if(!m)return
+  if(!m){
+    // Slide the shaft through the grip if weight transfer lowers the hand.
+    const tip=prop.getObjectByName('SpearFoot')
+    tip.updateWorldMatrix(true,false)
+    const e=tip.matrixWorld.elements
+    const penetration=.006*Math.hypot(e[1],e[9])+.7115*e[5]-e[13]
+    if(penetration>0&&e[5]>.2)prop.translateY(penetration*tip.scale.y/e[5])
+    return
+  }
   const front=b.R_Hand.localToWorld(lead.clone())
   const back=b.L_Hand.localToWorld(grip(-1,2))
   const distance=front.distanceTo(back)/b.C_UpperChest.getWorldScale(new V()).y

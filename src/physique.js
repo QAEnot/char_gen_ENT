@@ -152,4 +152,75 @@ export function physique(rig){
 }
 
 // Extra angle for lowered arms, in degrees. Leave wide gestures untouched.
-export const armRoom=s=>2.2*s.muscleVolume/100+(3.4+1.6*s.fatDistribution/100)*s.fatAmount/100
+export const armRoom=s=>2.2*s.muscleVolume/100+(3.4+1.6*s.fatDistribution/100)*s.fatAmount/100+1.6*Math.max(0,(s.upperArm-50)/50,(s.ribWidth-50)/50)
+
+// Additional contour controls use the same bind-space landmarks as fat and
+// muscle. Taper around the joint centres to preserve the bend correctors.
+function contour(j,d,x,y,z,out){
+  const u=Math.abs(x),side=Math.sign(x),h=y-j.hip
+  const {neck,head,shoulder,elbow,wrist,thigh,knee,ankle}=j
+  const trunk=(1-step(u,.11,.195))*(1-step(h,.26,.36))
+  const rib=bell(h,.218,.102)*trunk
+  const belly=bell(h,.087,.094)*trunk*step(-z,.005,.085)
+  let dx=.021*d.ribWidth*rib*radial(x,.069)
+  let dy=0,dz=.021*d.ribDepth*rib*radial(z+.01,.058)-.031*d.belly*belly
+  if(h>.2){
+    const t=(y-neck.y)/(head.y-neck.y)
+    const nape=z-lerp(neck.z,head.z,Math.max(0,t))
+    const collar=step(t,-1,-.12)*(1-step(t,.21,.6))*(1-step(Math.hypot(x,nape),.058,.12))
+    dx+=.011*d.neckWidth*collar*radial(x,.021)
+    dz+=.011*d.neckWidth*collar*radial(nape,.021)
+    const upper=u<elbow.x
+    const a=upper?shoulder:elbow,b=upper?elbow:wrist
+    const f=(u-a.x)/(b.x-a.x)
+    const size=step(f,0,.26)*(1-step(f,.64,1))*step(h,.2,.31)*
+      (upper?.016*d.upperArm:.012*d.forearm)*bell(f,upper?.47:.36,.49)
+    dy+=size*radial(y-lerp(a.y,b.y,f),.035)
+    dz+=size*radial(z-lerp(a.z,b.z,f),.035)
+  }
+  if(y<thigh.y&&y>ankle.y){
+    const high=y>knee.y
+    const a=high?thigh:knee,b=high?knee:ankle
+    const t=(a.y-y)/(a.y-b.y)
+    const size=step(t,0,.26)*(1-step(t,.65,1))*
+      (high?.027*d.thigh*bell(t,.34,.51):.018*d.calf*bell(t,.36,.33))
+    dx+=size*side*radial(u-lerp(a.x,b.x,t),high?.059:.042)*step(u,0,.052)
+    dz+=size*radial(z-lerp(a.z,b.z,t),high?.064:.041)
+  }
+  out[0]=dx;out[1]=dy;out[2]=dz
+}
+
+const contourKeys=['ribWidth','ribDepth','belly','neckWidth','upperArm','forearm','thigh','calf']
+export function shapeLimbs(rig){
+  const joints=landmarks(rig)
+  const {position,normal}=rig.body.children[0].geometry.attributes
+  const m=new Matrix3(),n=new Vector3()
+  const offset=new Float64Array(3),sample=new Float64Array(3)
+  let last,field
+  return (s,base)=>{
+    if(contourKeys.every(k=>s[k]===50))return
+    const key=contourKeys.map(k=>s[k]).join()
+    if(last!==key){
+      const d=Object.fromEntries(contourKeys.map(k=>[k,(s[k]-50)/50]))
+      const h=.0001
+      field??=new Float32Array(base.length*4)
+      for(let i=0;i<base.length;i+=3){
+        const x=base[i],y=base[i+1],z=base[i+2]
+        contour(joints,d,x,y,z,offset)
+        field.set(offset,4*i)
+        for(let a=0;a<3;a++){
+          contour(joints,d,x+(a===0?h:0),y+(a===1?h:0),z+(a===2?h:0),sample)
+          for(let k=0;k<3;k++)field[4*i+3+a*3+k]=(sample[k]-offset[k])/h+(a===k?1:0)
+        }
+      }
+      last=key
+    }
+    for(let i=0;i<base.length;i+=3){
+      const at=4*i
+      for(let k=0;k<3;k++)position.array[i+k]+=field[at+k]
+      m.fromArray(field,at+3).invert().transpose()
+      n.fromArray(normal.array,i).applyNormalMatrix(m).toArray(normal.array,i)
+    }
+    normal.needsUpdate=true
+  }
+}

@@ -1,9 +1,11 @@
+import {layout,shotAt} from './reel'
+import {blendSupport,footMatrix,footHeights,stanceTargets,stand,strideContacts,bakeSteps,supportReference,applySupport} from './support'
 import {rollGround,fitRoll} from './roll'
 import {longAim,rangedProp} from './ranged'
 import {alignSpear} from './spear'
 import {rapierGrip} from './weapons'
 import {action,fence,fencingClip,fencingMoves} from './fencing'
-import {applyKeys,faceWeights,evaluate} from './keyframes'
+import {playable,applyKeys,faceWeights,evaluate} from './keyframes'
 import {updateJoints} from './joints'
 import {weaponPose,launcherLean,seatLauncher} from './weapon-poses'
 import {animateWeapon,longMotion} from './weapon-motion'
@@ -71,21 +73,9 @@ export function resetMotion(rig){
 
 export function ground(rig,lift) {
   // Support the lowest sole point, even when heels, leg length or pitch change.
-  const {b,toes}=rig.motion
-  const hips=b.C_Hips
+  const hips=rig.motion.b.C_Hips
   hips.position.y=0
-  let low=Infinity
-  for(const {foot,points} of toes) {
-    foot.updateMatrix()
-    const transform=foot.matrix.clone()
-    for(let p=foot.parent;p!==hips.parent;p=p.parent){
-      p.updateMatrix()
-      transform.premultiply(p.matrix)
-    }
-    const e=transform.elements
-    for(const v of points)low=Math.min(low,e[1]*v.x+e[5]*v.y+e[9]*v.z+e[13])
-  }
-  hips.position.y=lift-low
+  hips.position.y=lift-Math.min(...footHeights(rig.motion))
   return hips.position.y
 }
 
@@ -181,13 +171,30 @@ function contact(rig,id,load){
   motion.contact??={}
   if(motion.contact[id]?.key!==key){
     const n=clips[id][0].length*3
+    const frames=[]
     const heights=Array.from({length:n},(_,i)=>{
       stride(b,id,i/n,load)
+      if(id!=='dance'){
+        b.C_Hips.position.x=b.C_Hips.userData.rest.x+at(clips[id][0],i/n)
+        frames.push(motion.toes.map(({foot})=>footMatrix(foot)))
+      }
       return ground(rig,(id==='run'?.25*(1-load):0)*at(clips[id][1],i/n))
     })
-    motion.contact[id]={key,curve:smoothLoop(heights,id==='run'?3.4:2.6)}
+    b.C_Hips.position.x=b.C_Hips.userData.rest.x
+    const curve=smoothLoop(heights,id==='run'?3.4:2.6)
+    const route=motion.contact[id]={key,curve}
+    if(frames.length){
+      const contacts=strideContacts(motion,id,frames)
+      route.distance=contacts.distance
+      route.apply=bakeSteps(motion,contacts,t=>{
+        stride(b,id,t,load)
+        b.C_Hips.position.x=b.C_Hips.userData.rest.x+at(clips[id][0],t)
+        b.C_Hips.position.y=at(curve,t)
+      })
+      b.C_Hips.position.x=b.C_Hips.userData.rest.x
+    }
   }
-  return motion.contact[id].curve
+  return motion.contact[id]
 }
 
 export const poses = [
@@ -227,9 +234,12 @@ function primary(rig,state,id,t,score,time,attack){
   if(clips[id]){
     const phase=id==='dance'?t*4:t
     const load=id==='dance'?0:loadFactor[state.weapon]||0
-    hips.position.y=at(contact(rig,id,load),phase)
+    const route=contact(rig,id,load)
+    hips.position.y=at(route.curve,phase)
     stride(b,id,phase,load)
     hips.position.x+=at(clips[id][0],phase)
+    route.apply?.(phase)
+    if(id==='walk'||id==='dance')ground(rig,0)
     if(id==='dance')dance(b,t)
     else if(state.weapon>=8){
       // Brace the upper body without changing foot contact or hip timing.
@@ -246,12 +256,23 @@ function primary(rig,state,id,t,score,time,attack){
     resetMotion(rig)
     if(attack)fence(b,state,attack,rig.motion.toes)
     else if(id==='pose')staticPose(b,state)
-    else if(id==='wave')wave(b,t)
-    else altitude=gesture(b,id,t)
+    else if(id==='levitate')altitude=gesture(b,id,t)
+    else {
+      const pose=time=>id==='wave'?wave(b,time):gesture(b,id,time)
+      const key=id+':'+b.L_UpperLeg.scale.y
+      if(rig.motion.stance?.key!==key){
+        pose(0)
+        ground(rig,0)
+        rig.motion.stance={key,targets:stanceTargets(rig.motion)}
+        resetMotion(rig)
+      }
+      pose(t)
+    }
     const clearance=id==='pose'||state.weapon?0:armRoom(state)*rad
     b.L_UpperArm.rotateZ(-clearance)
     b.R_UpperArm.rotateZ(clearance*(id==='wave'?1-waveReach(t):1))
     ground(rig,altitude)
+    if(!attack&&id!=='pose'&&id!=='levitate')stand(rig.motion,rig.motion.stance.targets)
   }
   if(id!=='pose'&&!attack){
     if(state.weapon)animateWeapon(b,state,id,t)
@@ -262,11 +283,13 @@ function primary(rig,state,id,t,score,time,attack){
   }
   let lift=0
   if(score){
+    const support=score.lines.C_Support&&!attack?.rollFrame?evaluate(score,'C_Support',score.frames*time):null
+    const reference=support?.some(Boolean)?supportReference(rig.motion):null
+    const adjust=Object.keys(score.lines).some(name=>/Hips|Leg|Foot/.test(name))
+    const air=adjust?Math.min(...footHeights(rig.motion)):0
     lift=applyKeys(b,score,time)
-    if(lift||Object.keys(score.lines).some(name=>/Hips|Leg|Foot/.test(name))){
-      const air=clips[id]?(id==='run'?.25:0)*at(clips[id][1],id==='dance'?4*t:t):altitude
-      ground(rig,lift+air)
-    }
+    if(adjust)ground(rig,lift+air)
+    if(reference)applySupport(rig.motion,state,reference,support,lift)
   }
   if(attack?.rollFrame){
     rollGround(b)
@@ -274,9 +297,8 @@ function primary(rig,state,id,t,score,time,attack){
   }
 }
 
-export function sampleMotion(character,state,clip,t){
+function sampleSingle(character,state,clip,t,score){
   const rig=character.rig,{motion}=rig
-  const score=clip==='custom'?state.score:null
   const id=score?.base||clip
   const combat=fencingClip(id)
   const duration=score?score.frames/60:combat?.duration??library.find(m=>m.id===id).duration
@@ -305,6 +327,7 @@ export function sampleMotion(character,state,clip,t){
     release=motion.b.R_Hand.matrixWorld.clone()
   }
   const attack=sample(t)
+  motion.rollFrame=attack?.rollFrame||0
   if(state.weapon===1)character.props[0].quaternion.copy(rapierGrip(attack))
   const flow=score?.lines.C_Flow?evaluate(score,'C_Flow',score.frames*t):[0,0,0,0,0]
   detailMotion(motion.b,state,id,phase,t*duration,motion.springs[clip],flow,attack)
@@ -321,5 +344,52 @@ export function sampleMotion(character,state,clip,t){
   const weights=faceWeights(state,score,t,duration,attack)
   for(const mesh of character.face.face.children){
     if(mesh.morphTargetInfluences)for(let i=0;i<weights.length;i++)mesh.morphTargetInfluences[i]=weights[i]
+  }
+}
+
+// A montage uses exactly the same sampling code for scrubbing, playback
+// and export. Each shot keeps its own spring response, independent of order.
+export function sampleMotion(character,state,clip,t){
+  if(clip!=='montage')return sampleSingle(character,state,clip,t,clip==='custom'?playable(state.score):null)
+  const plan=layout(state),frame=t*plan.frames
+  const {first,second,mix}=shotAt(plan,frame)
+  const {rig,props}=character,{motion}=rig,{b}=motion
+  const sample=shot=>sampleSingle(character,state,'shot'+shot.i,
+    MathUtils.clamp((frame-shot.start)/shot.score.frames,0,1),playable(shot.score))
+  if(motion.plan!==plan){
+    motion.plan=plan
+    for(const id of ['walk','run'])if(plan.shots.some(s=>s.score.base===id))contact(rig,id,loadFactor[state.weapon]||0)
+  }
+  // A lunge travels through the hips. Extract just its contribution, so
+  // adjacent locomotion retains its natural pelvic sway in root-motion GLB.
+  const shift=shot=>shot.route?.extract?b.C_Hips.userData.rest.z-b.C_Hips.position.z:0
+  sample(first)
+  motion.shotShift=shift(first)
+  if(mix<=0)return
+  const feet=footHeights(motion)
+  const poses=Object.values(b).map(j=>[j,j.quaternion.clone(),j.scale.clone(),
+    j===b.C_Hips||dynamicOffset(j)?j.position.clone():null])
+  const meshes=character.face.face.children
+  const face=meshes[0].morphTargetInfluences.slice()
+  const prop=props?.[0],flash=prop?.getObjectByName('NOVA_Flash')
+  const items=[prop,flash].filter(Boolean).map(o=>[o,o.quaternion.clone(),o.position.clone(),o.scale.clone()])
+  sample(second)
+  motion.shotShift=MathUtils.lerp(motion.shotShift,shift(second),mix)
+  const target=footHeights(motion),weight=1-mix
+  for(const [j,q,scale,p] of poses){
+    j.quaternion.slerp(q,weight)
+    j.scale.lerp(scale,weight)
+    if(p)j.position.lerp(p,weight)
+  }
+  blendSupport(motion,feet,target,weight)
+  updateJoints(b,state)
+  for(const [o,q,p,s] of items){
+    o.quaternion.slerp(q,weight)
+    o.position.lerp(p,weight)
+    o.scale.lerp(s,weight)
+  }
+  for(const mesh of meshes){
+    const w=mesh.morphTargetInfluences
+    for(let i=0;i<face.length;i++)w[i]=MathUtils.lerp(face[i],w[i],mix)
   }
 }

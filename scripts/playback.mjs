@@ -3,7 +3,7 @@ export default async function(p,fs){
   p.setDefaultTimeout(5000)
   const click=id=>p.click(id)
   const seek=n=>p.locator('#seek').evaluate((el,value)=>{el.value=value;el.dispatchEvent(new Event('input',{bubbles:true}))},n)
-  const frame=()=>p.locator('canvas').evaluate(el=>el.toDataURL())
+  const frame=()=>p.locator('#stage > canvas').evaluate(el=>el.toDataURL())
   const download=async key=>{
     await click('#export')
     const [file]=await Promise.all([p.waitForEvent('download',{timeout:15000}),click(key)])

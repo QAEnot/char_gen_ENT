@@ -1,4 +1,6 @@
-import {physique} from './physique'
+import {photoUniforms} from './photo-light'
+import {sculptFace} from './face'
+import {physique,shapeLimbs} from './physique'
 import {skinHair,linkHair,sweepHair} from './rigging'
 import {hairSource,hairTint,attachLocks} from './hair'
 import {asset} from './assets'
@@ -13,7 +15,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 
 const rad = Math.PI / 180
 const loader = new GLTFLoader()
-const cache = []
+const shared = []
 const original = new WeakMap()
 const rest = attr => {
   if(!original.has(attr)) original.set(attr,attr.array.slice())
@@ -58,22 +60,23 @@ function region(positions,center,mask) {
   return vertices
 }
 
-function shapeRegion(rig,vertices,width,height,depth) {
+function shapeRegion(rig,vertices,width,height,depth,lift,spacing=0) {
   const {position,normal}=rig.body.children[0].geometry.attributes
   const base=rest(position), normals=rest(normal)
   const matrix=new T.Matrix3(), n=new T.Vector3()
   for(const {i,x,y,weight,dx,dy,dz} of vertices) {
-    const sx=width*x, sy=height*y
+    const side=Math.tanh(x/.034)
+    const sx=width*x+spacing*side, sy=height*y+lift
     // The torso loop has already restored X and Z from the original mesh.
     position.array[i]+=sx*weight
     position.array[i+1]=base[i+1]+sy*weight
     position.array[i+2]+=depth*weight
-    if(!width&&!height&&!depth) {
+    if(!width&&!height&&!depth&&!lift&&!spacing) {
       normal.array.set(normals.subarray(i,i+3),i)
       continue
     }
     matrix.set(
-      1+width*weight+sx*dx, sx*dy, sx*dz,
+      1+(width+spacing*(1-side*side)/.034)*weight+sx*dx, sx*dy, sx*dz,
       sy*dx, 1+height*weight+sy*dy, sy*dz,
       depth*dx, depth*dy, 1+depth*dz
     ).invert().transpose()
@@ -88,23 +91,34 @@ function stylize(m) {
   const soft = /Face|Eye/.test(m.name)
   m.customProgramCacheKey=()=>soft?'face':'lit'
   m.onBeforeCompile=shader=>{
+    Object.assign(shader.uniforms,photoUniforms)
     shader.vertexShader='varying vec3 vLitNormal;\n'+shader.vertexShader
       .replace('#if defined ( USE_ENVMAP ) || defined ( USE_SKINNING )','#if 1')
       .replace('#include <defaultnormal_vertex>', '#include <defaultnormal_vertex>\n vLitNormal=transformedNormal;')
-    shader.fragmentShader='varying vec3 vLitNormal;\n'+shader.fragmentShader
+    shader.fragmentShader='uniform vec3 novaDirection, novaKey, novaRim; uniform vec4 novaSettings; varying vec3 vLitNormal;\n'+shader.fragmentShader
       .replace('#include <opaque_fragment>',`
         vec3 n=normalize(vLitNormal);
-        float d=dot(n,normalize(vec3(-.5,.75,.45)));
-        float light=smoothstep(-.14,.02,d)*.76+.24*smoothstep(.15,.9,d);
+        float d=dot(n,normalize(novaDirection));
+        float softness=novaSettings.z*.48;
+        float light=smoothstep(-.14-softness,.02+softness,d)*.76+.24*smoothstep(.15,.9,d);
         vec3 lit=mix(vec3(.58,.52,.71),vec3(1.11,1.065,1.08),light);
         float rim=pow(1.-abs(n.z),3.);
-        outgoingLight*=mix(vec3(1.),lit,${soft?'.28':'1.'});
-        outgoingLight+=rim*mix(vec3(.25,.21,.56),vec3(.69,.26,.23),n.x*.5+.5)*${soft?'.25':'.76'};
+        vec3 base=mix(vec3(1.),lit,${soft?'.28':'1.'});
+        if(novaSettings.x>0.){
+          // The source VRMs use unlit materials, so supply the same studio
+          // lighting here that the added geometry receives through Three.
+          vec3 fill=vec3(.51,.52,.65)*novaSettings.w;
+          float key=${soft?'light*.46+.12':'light*.61'};
+          base=fill+key*novaKey;
+        }
+        outgoingLight*=base;
+        vec3 edge=mix(vec3(.25,.21,.56),vec3(.69,.26,.23),n.x*.5+.5);
+        outgoingLight+=rim*mix(edge,novaRim*novaSettings.y*(.83-dot(n.xy,novaDirection.xy)*.46),novaSettings.x)*${soft?'.25':'.76'};
         #include <opaque_fragment>`)
   }
 }
 
-export function loadModel(id) {
+export function loadModel(id,cache=shared) {
   const wardrobe=id===modularStart
   return cache[id] ??= loader.loadAsync(asset('models/'+(wardrobe?1:id)+'.glb')).then(({scene,userData})=>{
     const body=scene.getObjectByName('Body'), face=scene.getObjectByName('Face')
@@ -141,6 +155,8 @@ export function loadModel(id) {
     }
     bindMotion(rig)
     rig.physique=physique(rig)
+    rig.contour=shapeLimbs(rig)
+    rig.sculpt=sculptFace(face,pivot)
     if(wardrobe)rig.dress=prepareWardrobe(rig)
     return rig
   }).catch(err=>{cache[id]=undefined;throw err})
@@ -199,12 +215,14 @@ function addAccessory(group,type,tint) {
 }
 
 export class Character {
+  models=[]
+  cuts=new Map()
   root=new T.Group()
   mount=new T.Group()
   accessory=new T.Group()
   async set(s) {
     const version=this.version=Symbol()
-    const [rig,face,hair]=await Promise.all([modular(s)?modularStart:s.outfit,s.base,hairSource(s.hair)].map(loadModel))
+    const [rig,face,hair]=await Promise.all([modular(s)?modularStart:s.outfit,s.base,hairSource(s.hair)].map(id=>loadModel(id,this.models)))
     if(version!==this.version)return false
     this.root.clear()
     this.root.add(rig.scene)
@@ -214,8 +232,19 @@ export class Character {
     this.apply(s)
     return true
   }
+  applyFace(s){
+    const {face}=this
+    face.sculpt(s)
+    face.face.traverse(o=>{
+      if(!o.isMesh)return
+      const morph=o.morphTargetInfluences
+      morph.fill(0)
+      if(s.expression) morph[[0,1,2,3,0,4,6][s.expression]]=s.emotion/100
+      morph[7]=s.smile/100; morph[8]=s.mouth/100
+    })
+  }
   apply(s) {
-    const {rig,face,hair,accessory}=this
+    const {rig,hair,accessory}=this
     const {bone,body,head}=rig
     resetMotion(rig)
     const proportion=1+.115*range(s.head)
@@ -223,8 +252,13 @@ export class Character {
     const leg=.12*range(s.legs)
     const hips=bone('Hips')
     const extension=leg*Math.abs(bone('LowerLeg','L').position.y+bone('Foot','L').position.y)
-    hips.position.y=hips.userData.rest.y+extension
-    const height=rig.pivot.y+extension+.21*proportion
+    const neck=.015*range(s.neckLength),torso=.049*range(s.torsoLength)
+    head.position.y=head.userData.rest.y+neck
+    for(const name of ['Chest','UpperChest']){
+      const joint=bone(name)
+      joint.position.y=joint.userData.rest.y+torso*.5
+    }
+    const height=rig.pivot.y+extension+neck+torso+.21*proportion
     this.root.scale.setScalar(s.height/100/height)
     for(const [side,k] of [['L',-1],['R',1]]){
       const arm=bone('UpperArm',side)
@@ -236,7 +270,7 @@ export class Character {
     }
     rig.motion.b.R_Hand.userData.launcherLift=0
     staticPose(rig.motion.b,s)
-    if(s.weapon)ground(rig,0)
+    ground(rig,0)
     equip(this,rig.motion.b,s)
     updateJoints(rig.motion.b,s)
     // Deform the shared rest vertices before skinning so seams and outfit layers stay together.
@@ -250,10 +284,11 @@ export class Character {
       pos.array[i]=x*w;pos.array[i+1]=base[i+1];pos.array[i+2]=base[i+2]*w
     }
     const bust=range(s.bustSize), depth=range(s.bustVolume)
-    shapeRegion(rig,rig.regions.chest,.15*bust,.20*bust,depth*(depth<0 ? -.021 : -.032))
+    shapeRegion(rig,rig.regions.chest,.15*bust,.20*bust,depth*(depth<0 ? -.021 : -.032),.016*range(s.bustLift),.009*range(s.bustSpacing))
     const glutes=range(s.gluteSize)
-    shapeRegion(rig,rig.regions.glutes,.12*glutes,.16*glutes,.024*range(s.gluteVolume))
+    shapeRegion(rig,rig.regions.glutes,.12*glutes,.16*glutes,.024*range(s.gluteVolume),.018*range(s.gluteLift))
     rig.physique(s,base)
+    rig.contour(s,base)
     rig.fit?.(s,base,pos.array)
     if(s.weapon)for(const {i,k,wrist} of rig.cuffs){
       if(k<0&&freeLeft(s.weapon)&&s.weapon!==2)continue
@@ -261,24 +296,7 @@ export class Character {
         wrist.y+(pos.getY(i)-wrist.y)*.65,wrist.z+(pos.getZ(i)-wrist.z)*.65)
     }
     pos.needsUpdate=true
-    const attr=face.face.children[0].geometry.attributes.position, original=rest(attr)
-    for(let i=0;i<original.length;i+=3) {
-      const x=original[i]-face.pivot.x,y=original[i+1]-face.pivot.y
-      const eye=gaussian((Math.abs(x)-.042)/.045)*gaussian((y-.065)/.038)
-      attr.array[i]=original[i]+.006*range(s.eyeSpace)*Math.sign(x)*eye+.105*range(s.jaw)*x*gaussian((y-.007)/.046)
-      attr.array[i+1]=original[i+1]+.27*range(s.eyes)*(y-.065)*eye
-    }
-    attr.needsUpdate=true
-    face.face.traverse(o=>{
-      if(!o.isMesh)return
-      const m=o.material
-      if(m.name.includes('SKIN'))m.color.set(s.skin)
-      if(m.name.includes('EyeIris'))tint(m,s.iris,'iris')
-      const morph=o.morphTargetInfluences
-      morph.fill(0)
-      if(s.expression) morph[[0,1,2,3,0,4,6][s.expression]]=s.emotion/100
-      morph[7]=s.smile/100; morph[8]=s.mouth/100
-    })
+    this.applyFace(s)
     if(rig.dress)rig.dress(s)
     else body.traverse(o=>{
       if(!o.isMesh)return
@@ -319,7 +337,7 @@ export class Character {
       }
     }
     line.needsUpdate=true
-    attachLocks(this.mount,s,hair.cut.scale,range(s.length),stylize)
+    attachLocks(this.mount,s,hair.cut.scale,range(s.length),stylize,this.cuts)
     linkHair(rig.motion,this.mount)
     sweepHair(rig.motion.b,s)
     const key=s.item+s.metal
@@ -331,9 +349,11 @@ export class Character {
       if(s.item)addAccessory(accessory,s.item,s.metal)
       this.last=key
     }
-    accessory.position.y=s.offset/1000
+    accessory.position.y=s.offset/1000+(s.item===1?.006*range(s.eyeLevel):s.item===5?-.006*range(s.earSize):0)
     accessory.scale.setScalar(1+range(s.size)*.12)
-    this.eyeY=(rig.pivot.y+extension+.068*proportion)*this.root.scale.y
+    if(s.item===5)accessory.scale.x*=1+.04*range(s.earSize)
+    if(s.item===1)accessory.scale.x*=1+.09*range(s.eyeSpace)+.05*range(s.faceWidth)
+    this.eyeY=(rig.pivot.y+extension+neck+torso+(.068+.007*range(s.eyeLevel))*proportion)*this.root.scale.y
     this.root.updateMatrixWorld(true)
     if(s.weapon)fitWeapon(this,s)
   }

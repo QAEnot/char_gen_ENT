@@ -1,5 +1,16 @@
 // Animate only composited layers behind the WebGL canvas.
 export function setupSky(stage) {
+  // The standalone file shares one copy of each landscape with photo mode.
+  if(window.novaAssets)for(const name of ['sky','forest','beach']){
+    const file=name+'.png'
+    // Keep multi-megabyte data URLs below the CSS custom property size limit.
+    const raw=atob(window.novaAssets[file].split(',')[1])
+    const bytes=new Uint8Array(raw.length)
+    for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i)
+    const url=URL.createObjectURL(new Blob([bytes],{type:'image/png'}))
+    window.novaAssets[file]=url
+    document.documentElement.style.setProperty('--nova-'+name,'url('+url+')')
+  }
   const effects=document.createElement('div')
   effects.className='sky-effects'
   effects.setAttribute('aria-hidden','true')

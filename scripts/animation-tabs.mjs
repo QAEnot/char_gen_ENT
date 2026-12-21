@@ -4,7 +4,7 @@ export default async function(p,fs){
  const click=q=>p.click(q)
  const category=g=>click('[data-group="'+g+'"]')
  const seek=n=>p.locator('#seek').evaluate((el,n)=>{el.value=n;el.dispatchEvent(new Event('input',{bubbles:true}))},n)
- const frame=()=>p.locator('canvas').evaluate(el=>el.toDataURL())
+ const frame=()=>p.locator('#stage > canvas').evaluate(el=>el.toDataURL())
  const download=async key=>{
    await click('#export')
    const [file]=await Promise.all([p.waitForEvent('download',{timeout:20000}),click(key)])

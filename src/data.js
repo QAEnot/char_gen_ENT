@@ -1,3 +1,5 @@
+import {tailorDefaults} from './atelier.js'
+import {detailDefaults} from './details.js'
 import {layerDefaults} from './underwear.js'
 import {collections} from './wardrobe.js'
 export const names=['Акира','Рин','Юки','Рэй','Мэй']
@@ -9,7 +11,7 @@ export const jointDefaults={fabricMotion:75,softMotion:85,bustMotion:100,damping
 export const physiqueDefaults={muscleVolume:0,muscleLength:50,fatAmount:0,fatDistribution:50}
 export const initial={
   weapon:0,weaponColor:'#66faff',
-  ...physiqueDefaults,
+  ...detailDefaults,...physiqueDefaults,...tailorDefaults,
   ...jointDefaults,...layerDefaults(),
   name:names[0],base:0,outfit:0,hair:0,item:0,pose:1,
   height:168,head:50,shoulders:50,bustSize:50,bustVolume:50,waist:42,hips:55,legs:56,arms:50,skin:'#ffffff',

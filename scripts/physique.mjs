@@ -4,6 +4,7 @@ export default async function(p){
   const T=await import('/node_modules/three/build/three.module.js')
   const {Character}=await import('/src/model.js')
   const {initial,suits}=await import('/src/data.js')
+  const {designSettings}=await import('/src/atelier.js')
   const {sampleMotion,motions}=await import('/src/motion.js')
   const c=new Character(),scene=new T.Scene()
   const renderer=new T.WebGLRenderer({antialias:true})
@@ -28,7 +29,7 @@ export default async function(p){
     if(!base.every((v,k)=>Number.isFinite(v)&&v===position.array[k])||!light.every((v,k)=>Number.isFinite(v)&&v===normal.array[k]))throw Error('Unstable geometry '+i)
   }
   for(let outfit=0;outfit<suits.length;outfit++){
-    const s={...initial,outfit,bottom:Math.max(0,outfit-5),base:outfit%5,pose:5}
+    const s={...initial,...designSettings(outfit-5),outfit,bottom:Math.max(0,outfit-5),base:outfit%5,pose:5}
     await c.set(s)
     const {position,normal}=c.rig.body.children[0].geometry.attributes
     const base=position.array.slice(),light=normal.array.slice()
@@ -42,7 +43,7 @@ export default async function(p){
     const lower=sample({fatAmount:100,fatDistribution:100})
     const peak=(a,b)=>a.reduce((m,v,i)=>Math.max(m,Math.abs(v-b[i])),0)
     if(peak(short,long)<.004||peak(central,lower)<.015)throw Error('Insufficient variation '+outfit)
-    const max={...s,muscleVolume:100,fatAmount:100,fatDistribution:100}
+    const max={...s,muscleVolume:100,fatAmount:100,fatDistribution:100,neckLength:125,neckWidth:125,torsoLength:125,belly:125,ribDepth:125,ribWidth:125,bustLift:125,bustSpacing:125,gluteLift:125,thigh:125,calf:125,upperArm:125,forearm:125}
     c.apply(max)
     for(const {id} of motions){
       sampleMotion(c,max,id,.37)

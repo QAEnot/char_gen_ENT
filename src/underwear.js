@@ -8,7 +8,7 @@ export const layers=[
   {name:'Соната',top:'Футболка',bottom:'Велошорты',innerTop:'#849fe8',innerBottom:'#5366a4',trimColor:'#ffe2a4',print:3,printSize:105,trimWidth:50}
 ]
 export const layerIds=layers.map((_,i)=>firstLayer+i)
-export const isLayer=id=>id>=firstLayer
+export const isLayer=id=>id>=firstLayer&&id<firstLayer+layers.length
 export function layerDefaults(id=firstLayer){
   const {innerTop,innerBottom,trimColor,print,printSize,trimWidth}=layers[id-firstLayer]
   return {innerTop,innerBottom,trimColor,print,printArea:0,printSize,trimWidth}

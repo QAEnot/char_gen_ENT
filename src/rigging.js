@@ -1,5 +1,6 @@
+import {clearHair} from './collisions'
 import {bindDynamics,secondary} from './dynamics'
-import {bindJoints} from './joints'
+import {bindJoints,bindMuscles} from './joints'
 import {freeLeft} from './weapons'
 import {Bone,Euler,Quaternion,MathUtils,Matrix4,Skeleton,SkinnedMesh,Uint16BufferAttribute,Float32BufferAttribute,Vector3} from 'three'
 
@@ -32,6 +33,7 @@ export function detailBody(rig,b){
   }
   bindJoints(b,bones,extra,meshes)
   bindDynamics(rig,b,bones,extra)
+  bindMuscles(b,bones,extra,meshes[0])
   rig.scene.updateMatrixWorld(true)
   const skin=new Skeleton([...bones,...extra],[...boneInverses,...extra.map(bone=>bone.matrixWorld.clone().invert())])
   // Primitives share attributes. Split only the pelvis influence, preserving
@@ -188,7 +190,11 @@ function settleLongHair(b){
 }
 
 export function sweepHair(b,state){
-  if(state.weapon!==9&&state.weapon!==10)return
+  if(state.weapon===9||state.weapon===10)avoidStock(b,state)
+  clearHair(b,state)
+}
+
+function avoidStock(b,state){
   const tube=state.weapon===10
   const amount=tube?.39+.12*(1-smoothstep(state.shoulders,-25,125)):.18
   for(const name of ['Locks','Braids','Waves']){

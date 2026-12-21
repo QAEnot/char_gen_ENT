@@ -9,7 +9,7 @@ const cuts=[
 ]
 export const hairSource=id=>cuts[id-5]?.[0]??id
 export const hairTint=s=>s.hairColor||cuts[s.hair-5]?.[1]
-const cache=new Map()
+const shared=new Map()
 const tau=2*Math.PI
 
 // Each control point is [x,y,z,radius] in mm. Sample the radius along
@@ -224,7 +224,7 @@ function createCut(build,stylize){
   skinHair(group,undefined,build===braids?'Braids':build===waves?'Waves':'Locks')
   return {group,mat,rest}
 }
-export function attachLocks(mount,s,scale,length,stylize){
+export function attachLocks(mount,s,scale,length,stylize,cache=shared){
   if(!cuts[s.hair-5])return
   if(!cache.has(s.hair))cache.set(s.hair,createCut(cuts[s.hair-5][2],stylize))
   const {group,mat,rest}=cache.get(s.hair)

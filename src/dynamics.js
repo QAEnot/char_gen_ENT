@@ -133,12 +133,22 @@ function supportCloth(b,k,side,state){
     root.position.copy(root.userData.rest)
     const dir=segment==='Front'?1:-1
     const front=segment!=='Side'
-    const clearance=.012+state.fatAmount*.000075
-    const lift=front?Math.max(0,dir*(other-angle))*.59:0
+    const clearance=.012+state.fatAmount*.000075+.005*Math.max(0,((state.skirtLength??50)-50)/50)
+    const modular=state.outfit>=5
+    const lift=front?Math.max(0,dir*(other-angle))*(modular?.78:.59):0
     if(front){
       rotation.setFromAxisAngle(bendAxis,dir*lift)
       root.position.applyQuaternion(rotation)
       root.quaternion.premultiply(rotation)
+    }
+    // The hem is suspended from the thigh. Ease its pitch back toward
+    // gravity while the lift is still carried by the top of each panel.
+    if(modular){
+      const swing=angle+dir*lift
+      const correction=front?dir*step(dir*swing,.22,1.35)*.48:swing*.53
+      rotation.setFromAxisAngle(bendAxis,-correction)
+      root.quaternion.premultiply(rotation)
+      if(front)root.position.z-=dir*.019*step(dir*swing,.18,1.2)
     }
     const expand=clearance*strength
     root.position.x+=k*expand*(front ? .82 : 1.65)
@@ -197,14 +207,23 @@ function bustResponse(b,state,v,id){
 
 export function secondary(b,state,atTime,read,flow,id){
   const v=(key,delay=0)=>read(key,atTime-delay)
-  const fabric=state.fabricMotion/100,tissue=state.softMotion/100
+  const fabric=state.fabricMotion/100*(1+(.5-(state.fabricWeight??50)/100)*1.25),tissue=state.softMotion/100
   const mass=(state.fatAmount/100)**1.25*tissue*(1-.18*state.muscleVolume/100)
   const lower=state.fatDistribution/100
   const limit=(v,r)=>r*Math.tanh(v/r)
+  const inverse=new Quaternion()
+  // Spring displacements live in rig space. Cancel the ancestor transforms
+  // before applying a local offset, including in an inverted roll.
+  const local=(point,parent)=>{
+    if(parent===b.C_Hips.parent)return
+    local(point,parent.parent)
+    point.applyQuaternion(inverse.copy(parent.quaternion).invert()).divide(parent.scale)
+  }
   const soft=(name,landmark,amount,delay)=>{
     const bone=b[softKey(name)]
     bone.position.set(limit(v(landmark+0,delay),.013),limit(v(landmark+1,delay),.019),
       limit(v(landmark+2,delay)-.32*v(landmark+1,delay),.014)).multiplyScalar(amount)
+    if(amount)local(bone.position,bone.parent)
   }
   bustResponse(b,state,v,id)
   soft('C_Hips','waist',mass*(1.12-.43*lower),.023)

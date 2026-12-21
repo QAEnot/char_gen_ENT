@@ -1,0 +1,64 @@
+{
+  "format": "NOVA-sprite-preset",
+  "version": 1,
+  "settings": {
+    "width": 128,
+    "height": 128,
+    "fps": 16,
+    "directions": 1,
+    "angle": 55,
+    "oversample": 3,
+    "style": "pixel",
+    "outline": 1,
+    "protect": true,
+    "headScale": 100,
+    "handScale": 100,
+    "hipScale": 100,
+    "stabilize": true,
+    "clean": true,
+    "bands": false,
+    "mode": "automatic",
+    "limit": 48,
+    "colors": [
+      "#211c38",
+      "#403c68",
+      "#7362ad",
+      "#ad97e9",
+      "#dad0ff",
+      "#feecdb",
+      "#f3b39c",
+      "#a86579",
+      "#5ff5ed",
+      "#319bb9",
+      "#e04569",
+      "#ffffff"
+    ],
+    "locked": [],
+    "ramps": {
+      "skin": [],
+      "hair": [],
+      "clothing": []
+    },
+    "maps": [
+      "surface_id",
+      "depth",
+      "normal",
+      "shadow"
+    ],
+    "clips": [
+      "glb_0"
+    ],
+    "start": 0,
+    "end": 100,
+    "layout": "trimmed",
+    "texture": 1024,
+    "sequence": true,
+    "cycle": "loop"
+  },
+  "clips": [
+    {
+      "id": "glb_0",
+      "name": "custom"
+    }
+  ]
+}

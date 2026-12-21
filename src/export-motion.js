@@ -4,10 +4,13 @@ import {clone} from 'three/addons/utils/SkeletonUtils.js'
 import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js'
 import {sampleMotion} from './motion'
 import {fencingClip} from './fencing'
+import {travelAt,travelRoute} from './travel'
+
+export const canTravel=(motion,state)=>!!travelRoute(motion,state)
 
 // Sample the same motion and foot contacts as the preview. Keep the cloned
 // skeleton separate so playing, editing or rotating the preview stays safe.
-export async function exportMotion(character,state,motion,speed){
+export async function exportMotion(character,state,motion,speed,travel=false){
   const root=clone(character.root)
   root.rotation.set(0,Math.PI,0)
   root.name='NOVA'
@@ -27,17 +30,28 @@ export async function exportMotion(character,state,motion,speed){
   const times=[],values=new Map(Object.values(b).map(j=>[j,[]]))
   // Preserve local offsets for joint corrections, soft tissue and clothing.
   const positions=new Map(Object.values(b).filter(j=>j===b.C_Hips||translating(j)).map(j=>[j,[]]))
-  const spear=state.weapon===2&&fencingClip(motion.id==='custom'?state.score.base:motion.id)
-  const ranged=state.weapon>=6&&fencingClip(motion.id==='custom'?state.score.base:motion.id)
+  const route=travel&&travelRoute(motion,state)
+  const path=route?[]:null
+  const spear=state.weapon===2
+  const ranged=state.weapon>=6&&(motion.combat||fencingClip(motion.id==='custom'?state.score.base:motion.id))
   const scaleTarget=spear||ranged&&state.weapon===6?props[0]:ranged?props[0].getObjectByName('NOVA_Flash'):null
+  const muscles=new Map(Object.values(b).filter(j=>state.muscleVolume&&/_(Biceps|Calf)$/.test(j.name)).map(j=>[j,[]]))
   const scales=[]
-  if(scaleTarget===props[0]&&scaleTarget){
+  if((scaleTarget===props[0]&&scaleTarget)||state.weapon===1&&motion.combat){
     values.set(props[0],[])
     positions.set(props[0],[])
   }
   for(let i=0;i<=count;i++){
     sampleMotion(copy,state,motion.id,i/count)
+    if(path){
+      path.push(0,0,root.scale.z*travelAt(route,copy.rig.motion,i/count))
+      // For lunges the pose already contains the forward step. Extract it
+      // from the hips once, retaining the natural recovery back to guard.
+      if(route.extract)b.C_Hips.position.z=b.C_Hips.userData.rest.z
+      if(route.shots)b.C_Hips.position.z+=copy.rig.motion.shotShift
+    }
     times.push(i*duration/count)
+    for(const [joint,array] of muscles)joint.scale.toArray(array,array.length)
     if(scaleTarget)scaleTarget.scale.toArray(scales,scales.length)
     for(const [mesh,weights] of expressions)weights.push(...mesh.morphTargetInfluences.slice(0,9))
     for(const [joint,array] of positions)joint.position.toArray(array,array.length)
@@ -50,6 +64,8 @@ export async function exportMotion(character,state,motion,speed){
     }
   }
   const tracks=[]
+  if(path)tracks.push(new T.VectorKeyframeTrack(root.name+'.position',times,path))
+  for(const [joint,array] of muscles)tracks.push(new T.VectorKeyframeTrack(joint.name+'.scale',times,array))
   if(scaleTarget)tracks.push(new T.VectorKeyframeTrack(scaleTarget.name+'.scale',times,scales))
   for(const [joint,array] of positions)tracks.push(new T.VectorKeyframeTrack(joint.name+'.position',times,array))
   for(const [joint,array] of values)tracks.push(new T.QuaternionKeyframeTrack(joint.name+'.quaternion',times,array))
@@ -83,6 +99,11 @@ export async function exportMotion(character,state,motion,speed){
     }
   })
   const clip=new T.AnimationClip(motion.id,duration,tracks)
+  if(motion.id==='montage')root.userData.clips=motion.shots.map(({start,end,fade,score})=>({
+    base:score.base,title:score.title||'',start:start/60/speed,end:end/60/speed,fade:fade/60/speed,
+    markers:(score.markers||[]).map(m=>({label:m.label,time:(start+m.f)/60/speed}))
+  }))
+  else if(motion.id==='custom'&&state.score.markers?.length)root.userData.markers=state.score.markers.map(m=>({label:m.label,time:m.f/60/speed}))
   root.updateMatrixWorld(true)
   const buffer=await new GLTFExporter().parseAsync(root,{binary:true,animations:[clip]})
   return new Blob([buffer],{type:'model/gltf-binary'})

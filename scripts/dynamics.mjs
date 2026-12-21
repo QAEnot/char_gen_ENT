@@ -65,7 +65,7 @@ export default async function(p){
   score.lines.C_Face=[{f:0,v:[0,0,0,0],e:0},{f:30,v:[100,0,5,15],e:1},{f:120,v:[0,0,40,30],e:0}]
   score.lines.C_Head=[{f:0,v:[0,0,0],e:0},{f:45,v:[5,60,8],e:0},{f:120,v:[0,-30,0],e:1}]
   score.lines.C_Hips=[{f:0,v:[0,0,0,0,0,0],e:0},{f:60,v:[0,-10,0,0,15,0],e:1},{f:120,v:[0,0,0,0,0,0],e:0}]
-  const s={...initial,outfit:1,pose:0,hair:9,score,fatAmount:100}
+  const s={...initial,outfit:1,pose:0,hair:9,score,fatAmount:100,muscleVolume:90,neckLength:90,torsoLength:78,upperArm:74,calf:75,eyeTilt:79,eyeWidth:71,mouthWidth:88,lipCurve:23,faceLength:67,irisSize:69,lookY:14,blush:48}
   await c.set(s)
   c.root.rotation.y=Math.PI
   const blob=await exportMotion(c,s,customClip(score),1)
@@ -88,7 +88,7 @@ export default async function(p){
       if(pt.distanceTo(qt)>.0001)throw Error('Expression shape')
     }
     samples.push([b.C_Spine_Soft.position.y,b.NOVA_Waves_R3.rotation.z,b.R_SkirtFront.rotation.x])
-    for(const name of ['C_Head','L_Bust1','R_Bust1','L_Bust2','R_Bust2','C_Spine_Soft','R_SkirtFront','NOVA_Waves_R3','R_Elbow']){
+    for(const name of ['C_Head','L_Bust1','R_Bust1','L_Bust2','R_Bust2','C_Spine_Soft','R_SkirtFront','NOVA_Waves_R3','R_Elbow','L_Biceps','R_Calf']){
       const bone=b[name],copy=loaded.getObjectByName(bone.name)
       if(bone.matrixWorld.elements.some((v,i)=>!(Math.abs(v-copy.matrixWorld.elements[i])<.0001)))throw Error('Export mismatch '+name)
     }

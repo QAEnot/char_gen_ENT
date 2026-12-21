@@ -20,6 +20,35 @@ const data=await page.evaluate(async(mode)=>{
    camera.updateProjectionMatrix();renderer.render(scene,camera)
    result[key]=renderer.domElement.toDataURL('image/webp',.94).split(',')[1]
  }
+ if(mode==='atelier'){
+   const {designIds,designSettings}=await import('/src/atelier.js')
+   const light=new T.DirectionalLight(0xfffaff,.85)
+   light.position.set(-2,3,4)
+   scene.add(light)
+   const base={...initial,base:0,hair:0,outfit:16,bottom:11,turn:0,tilt:0,pose:0}
+   for(const id of designIds){
+     const s={...base,outfit:5+id,bottom:id,...designSettings(id)}
+     await shot('outfit'+(5+id),s,-.60,1.09,-.18)
+     await shot('top'+id,{...s,outer:0},-.35,.63,-.22)
+     await shot('bottom'+id,{...s,outer:0},-.86,.85,-.22)
+   }
+   for(let i=0;i<5;i++){
+     await shot('outer'+i,{...base,outer:i,coatColor:['','#f6f4ea','#a62e56','#4469b3','#665897'][i]||base.coatColor},-.35,.68,-.25)
+     await shot('footwear'+i,{...base,bottom:13,footwear:i},-1.285,.60,-.69)
+   }
+   return result
+ }
+ if(mode==='shapes'){
+   const {presets}=await import('/src/details.js')
+   for(const [type,sets] of Object.entries(presets)){
+     for(const [i,{patch}] of sets.entries()){
+       const s={...initial,base:3,hair:0,outfit:7,bottom:2,turn:0,tilt:0,pose:0,...patch}
+       if(type==='portrait')await shot(type+i,s,-.001,.233,-.06)
+       else await shot(type+i,s,-.521,.91,-.22)
+     }
+   }
+   return result
+ }
  if(mode==='hands'){
    await shot('pose2',{...initial,pose:2},-.43,1.28,-.38)
    return result

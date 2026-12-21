@@ -1,11 +1,15 @@
 {
   "name": "nova-studio",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build && node scripts/portable.mjs",
-    "preview": "vite preview"
+    "release": "node scripts/qa.mjs --release",
+    "preview": "vite preview",
+    "test": "node scripts/qa.mjs",
+    "test:full": "node scripts/qa.mjs --full"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "^5.2.5",

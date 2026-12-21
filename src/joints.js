@@ -179,7 +179,56 @@ export function bindJoints(b,bones,extra,meshes){
 const hinge=new Vector3(),forward=new Vector3(),inside=new Vector3()
 const qRoll=new Quaternion()
 const unit=new Vector3(1,1,1)
+// Split the central portion of each muscle from its existing influence.
+// This leaves the joint gradients, attachment points and limb length intact.
+export function bindMuscles(b,bones,extra,mesh){
+  const {skinIndex,skinWeight,position}=mesh.geometry.attributes
+  const drivers=new Map()
+  for(const [side] of sides){
+    for(const arm of [true,false]){
+      const key=side+(arm?'_Biceps':'_Calf')
+      const parent=b[side+(arm?'_UpperArm':'_LowerLeg')]
+      const end=b[side+(arm?'_LowerArm':'_Foot')]
+      const bone=b[key]=new Bone()
+      bone.name='NOVA_'+key
+      bone.position.copy(end.position).multiplyScalar(arm?.34:.53)
+      parent.add(bone)
+      const origin=parent.getWorldPosition(new Vector3())
+      const axis=end.getWorldPosition(new Vector3()).sub(origin)
+      drivers.set(bones.indexOf(parent),{arm,origin,axis:axis.divideScalar(axis.lengthSq()),index:bones.length+extra.length})
+      extra.push(bone)
+    }
+  }
+  const point=new Vector3()
+  for(let i=0;i<position.count;i++){
+    let slot=-1,driver=-1
+    for(let j=4*i;j<4*i+4;j++){
+      if(!skinWeight.array[j])slot=j
+      else if(drivers.has(skinIndex.array[j]))driver=j
+    }
+    if(slot<0||driver<0)continue
+    const {arm,origin,axis,index}=drivers.get(skinIndex.array[driver])
+    const t=point.fromBufferAttribute(position,i).sub(origin).dot(axis)
+    const w=arm?smoothstep(t,.07,.29)*(1-smoothstep(t,.32,.50)):
+      smoothstep(t,.39,.53)*(1-smoothstep(t,.55,.78))
+    if(!w)continue
+    skinIndex.array[slot]=index
+    skinWeight.array[slot]=w*skinWeight.array[driver]
+    skinWeight.array[driver]-=skinWeight.array[slot]
+  }
+}
+
 export function updateJoints(b,state){
+  const bulk=state.muscleVolume/100*(1.15-.003*state.muscleLength)*(1-.003*state.fatAmount)
+  for(const [side] of sides){
+    const elbow=b[side+'_LowerArm'].quaternion
+    const flex=smoothstep(2*(elbow.y**2+elbow.z**2),.04,1.6)
+    const ankle=b[side+'_Foot'].quaternion
+    const toe=smoothstep(-2*(ankle.x*ankle.w-ankle.y*ankle.z),0,.65)
+    const calf=bulk*(.035*smoothstep(Math.abs(b[side+'_LowerLeg'].quaternion.x),.08,.75)+.09*toe)
+    b[side+'_Biceps'].scale.set(1,1+.12*bulk*flex,1+.16*bulk*flex)
+    b[side+'_Calf'].scale.set(1+calf*.7,1,1+calf)
+  }
   for(const type of profiles)for(const [side,k] of sides){
     const lower=b[side+'_'+type.joint],q=lower.quaternion
     const prefix=side+'_'+type.name

@@ -535,3 +535,67 @@ input[type=text]{min-width:0;width:100%;border:1px solid #464455;background:#101
   .fencing-tabs{margin-bottom:7px}
   .fencing-tabs button{font-size:12px;padding:6px 0}
 }
+
+/* Jump between detail groups without hiding controls from keyboard users. */
+.subnav{position:sticky;top:0;z-index:4;display:flex;gap:3px;padding:12px 0;background:var(--bg);border-bottom:1px solid var(--edge)}
+.subnav button,.angles button{justify-content:center;color:#bbb6d2;font-size:12px;font-weight:650;border-radius:8px;padding:8px 7px;flex:auto}
+.subnav button[aria-pressed=true]{color:#e4d7ff;background:#473968;box-shadow:inset 0 0 0 1px #bc9aff44}
+#panel:has(.subnav){scroll-padding-top:62px;overflow-anchor:none}
+.detail-block+.detail-block{border-top:1px solid var(--edge)}
+.detail-block:last-child{min-height:calc(100% - 54px)}
+.tiles.shapes{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.shapes img{aspect-ratio:1.22;object-position:50% 56%}
+.shapes:has([data-shape=figure]) img{object-position:center 25%}
+.shapes span{font-size:clamp(10px,.8vw,12px);padding:5px 0}
+.angles{display:flex;gap:3px}
+.angles button{font-size:11px;padding:4px 7px;background:#282833}
+.angles button:hover{color:#fff;background:#4b406d}
+.side-label{font-size:13px;font-weight:550;margin:13px 0 6px}
+.detail-block .chips+.palette{margin-top:14px}
+@media(max-width:1180px),(max-height:740px){
+  .subnav{padding:7px 0}
+  .subnav button{font-size:11px;padding:7px 3px}
+  .angles button{padding:4px;font-size:10px}
+  .shapes span{font-size:10px}
+  .detail-block:last-child{min-height:calc(100% - 40px)}
+  #panel:has(.subnav){scroll-padding-top:46px}
+}
+
+/* Wardrobe and saved looks */
+.rack>div{grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}
+.rack button{font-size:12px;padding:7px 0}
+.rack small,.look-row span,.look-row small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#panel:has(.rack){scroll-padding-top:126px}
+.tiles.outer img,.tiles.footwear img{object-position:center}
+.tiles+.palette,.palette+.sliders,.textile .chips+.chips,.chips+.palette{margin-top:16px}
+#panel:has(.rack) .chips{margin-bottom:0;gap:6px}
+#panel:has(.rack) .chips button{font-size:12px;padding:8px;flex:auto;justify-content:center}
+.dress-note{font-size:12px;color:#b9b5ce;line-height:1.55;margin:12px 0}
+.look-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.look-actions button,.look-row{background:#ffffff08;border:1px solid #ffffff15;border-radius:10px}
+.look-actions button{justify-content:center;font-size:13px;padding:10px}
+.look-actions #keepLook{grid-column:span 2;background:var(--lilac);color:#17132c}
+.look-list{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+.look-row{display:flex;align-items:center;padding:4px}
+.look-row:has([aria-pressed=true]){background:#393045;border-color:#a688ea}
+.look-row button{padding:7px}
+.look-row svg{width:17px;height:17px;color:#c7bddc;flex-shrink:0}
+.look-row [data-wear]{flex:1;min-width:0;justify-content:flex-start;text-align:left;gap:9px}
+.look-row [data-wear]>svg{margin-left:auto}
+.look-row i{flex:none;display:flex;overflow:hidden;border-radius:6px;background:#64587b}
+.look-row img,.look-row .garment{width:31px;height:44px;object-fit:cover}
+.look-row i>:only-child{width:62px}
+.look-row small{display:block;color:#bdb5d4;font-size:11px;margin-top:3px}
+@media(max-width:760px){
+  #panel:has(.rack){scroll-padding-top:102px}
+  .rack button{padding:5px 0}
+}
+@media(max-width:400px){.rack button{font-size:11px}}
+#importGLB{margin-top:10px;width:100%}
+.importHint{font-size:13px;line-height:1.55;color:var(--muted);margin:12px 0 0}
+.backupRow{border-top:1px solid var(--edge);margin-top:16px;padding-top:14px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.backupRow button{color:#d3c1ff;font-size:13px;padding:4px 0}
+.backupRow>span{flex:1 1 124px;color:var(--muted);font-size:12px;line-height:1.55}
+#restore{width:100%}
+#startupError{max-width:min(420px,90vw);margin:15vh auto;padding:24px;border:1px solid var(--edge);background:var(--bg);border-radius:16px}
+#startupError p{color:#d2d0e0;line-height:1.55;margin-bottom:24px}
