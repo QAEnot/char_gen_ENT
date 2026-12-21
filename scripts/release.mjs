@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto'
 import {zipSync,unzipSync} from 'three/addons/libs/fflate.module.js'
 import assert from 'node:assert/strict'
 
-const examples=['run','balance','portrait','montage','wardrobe','outfit','photo','sprites','run-preset','scene']
+const examples=['run','balance','portrait','montage','wardrobe','outfit','photo','sprites','drawn','anime','motion','materials','styles','ren','run-preset','scene']
 const hash=data=>createHash('sha256').update(data).digest('hex')
 
 export function bundle(out,version){

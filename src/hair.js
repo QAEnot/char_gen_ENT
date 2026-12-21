@@ -1,3 +1,4 @@
+import {silverHair} from './tint'
 import {skinHair} from './rigging'
 import * as T from 'three'
 import {mergeGeometries,mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js'
@@ -7,7 +8,7 @@ const cuts=[
   [4,'#ff96b7',twins], [4,'#8073c9',buns], [3,'#ec9377',pony],
   [4,'#a36855',braids], [3,'#9cc6fd',waves], [4,'#67c6c1',side]
 ]
-export const hairSource=id=>cuts[id-5]?.[0]??id
+export const hairSource=id=>id===11?6:id===12?7:cuts[id-5]?.[0]??id
 export const hairTint=s=>s.hairColor||cuts[s.hair-5]?.[1]
 const shared=new Map()
 const tau=2*Math.PI
@@ -230,6 +231,7 @@ export function attachLocks(mount,s,scale,length,stylize,cache=shared){
   const {group,mat,rest}=cache.get(s.hair)
   const flowing=cuts[s.hair-5][2]===waves
   mat.color.set(hairTint(s))
+  silverHair(mat,s.grayHair)
   group.scale.copy(scale)
   group.children.forEach((mesh,j)=>{
     if(!mesh.isMesh)return

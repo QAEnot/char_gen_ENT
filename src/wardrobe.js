@@ -9,7 +9,10 @@ export const modularStart=5
 export const tops=['Бомбер','Морской','Вело','Аква','Гибискус','Рашгард','Майка','Сакура',...layers.map(l=>l.top),...designs.map(l=>l.top)]
 export const bottoms=['Шотландка','Плиссе','Легинсы','Аква','Шорты','Сёрф','Деним','Полночь',...layers.map(l=>l.bottom),...designs.map(l=>l.bottom)]
 export const collections=['Колледж','Круиз','Спринт','Океан','Малибу','Лагуна','Лимонад','Ханами',...layers.map(l=>l.name),...designs.map(l=>l.name)]
-export const modular=s=>s.outfit>=modularStart
+// The two native trouser suits have their own skinned meshes.
+export const menswearStart=22
+export const menswear=s=>s.outfit===menswearStart||s.outfit===menswearStart+1
+export const modular=s=>s.outfit>=modularStart&&!menswear(s)
 export const separate=(top,bottom)=>({outfit:modularStart+top,bottom})
 
 const white=0xfffaf0, ink=0x20243d, gold=0xffc763, coral=0xf15a77, mint=0x35e7cd

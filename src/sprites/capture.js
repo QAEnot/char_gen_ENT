@@ -1,5 +1,8 @@
 import * as T from 'three'
 import {fabricMasks} from '../wardrobe'
+import {weaponMetals} from '../weapons'
+import {hasMaterials,needsNormals} from './recipe.js'
+import {paintGroup} from './materials.js'
 import {sampleMotion,library} from '../motion'
 import {customClip} from '../keyframes'
 import {layout,weaponOf} from '../reel'
@@ -30,7 +33,14 @@ uniform bool ground;
 out vec2 tex;
 out vec3 n;
 out float metres;
+#ifdef TRACK
+out vec3 anchor;
+uniform vec3 restScale;
+#endif
 void main(){
+#ifdef TRACK
+  anchor=position*restScale;
+#endif
   #include <beginnormal_vertex>
   #include <morphinstance_vertex>
   #include <morphnormal_vertex>
@@ -54,9 +64,12 @@ const fragmentShader=`
 in vec2 tex;
 in vec3 n;
 in float metres;
+#ifdef TRACK
+in vec3 anchor;
+#endif
 uniform sampler2D diffuseMap, mask;
 uniform bool mapped;
-uniform float threshold, surface, garment, materialCode;
+uniform float threshold, surface, garment, materialCode, rightEye, lip;
 uniform vec3 glow;
 layout(location=0) out vec4 labels;
 layout(location=1) out vec4 normals;
@@ -66,10 +79,20 @@ vec2 encode16(float code){return vec2(mod(code,256.),floor(code/256.))/255.;}
 void main(){
   if(mapped && texture(diffuseMap,tex).a<threshold)discard;
   float id=(garment>0. && texture(mask,tex).r>.5)?garment:surface;
+  if(rightEye>0. && tex.x<.5)id=rightEye;
+  if(lip>0. && length((tex*768.-vec2(384.,579.))/vec2(37.,5.))<1.)id=lip;
   labels=vec4(encode16(id),encode16(1.+round(clamp((metres-.05)/16.,0.,1.)*65534.)));
   normals=vec4(normalize(n)*(gl_FrontFacing?.5:-.5)+.5,1.);
   emissions=vec4(glow*.25,1.);
+#ifdef TRACK
+  // The fourth attachment is free: each surface has one material code.
+  // Store signed local positions as three 10-bit circular coordinates.
+  vec3 cell=mod(floor(anchor+.5),1024.);
+  vec3 high=floor(cell/256.);
+  materials=vec4(mod(cell,256.),dot(high,vec3(1.,4.,16.)))/255.;
+#else
   materials=vec4(encode16(materialCode),0.,1.);
+#endif
 }`
 
 function region(mesh){
@@ -84,23 +107,43 @@ function region(mesh){
   if(/SKIN|Eye/.test(name))return 'skin'
   return /CLOTH|NOVA_Boots|NOVA_Cuffs/.test(name+mesh.name)?'clothing':'accessory'
 }
-function surfaces(root){
+const parts={EyeIris:'iris',EyeHighlight:'glint',FaceEyeline:'lash',FaceEyelash:'lash',
+  FaceBrow:'brow',FaceMouth:'mouth',EyeWhite:'white',EyeExtra:'white',Face_00_SKIN:'face'}
+function surfaces(root,portrait,tracking,paint,external){
   const list=[],regions=[],materials=[],codes=new Map()
   root.traverse(o=>{
     if(!o.isMesh)return
     const m=o.material,index=list.length,group=region(o),mask=fabricMasks.get(o)
-    const add=kind=>regions.push({id:regions.length+1,mesh_index:index,surface:0,region:kind,
+    const part=portrait&&Object.keys(parts).find(k=>m.name.includes(k))
+    const eye=part&&group==='eyes'
+    const add=(kind,side)=>regions.push({id:regions.length+1,mesh_index:index,surface:0,region:kind,
+      ...(part?{feature:parts[part]}:{}),...(eye?{side}:{}),
       protected_region:kind==='eyes'?'eyes':kind==='weapon'?'weapon':''})
-    const id=add(group),garment=mask?add('clothing'):0
+    const id=add(group,'left'),garment=mask?add('clothing'):0,rightEye=eye?add(group,'right'):0
+    // Closed lips live on the shared face atlas, distinct from the mouth cavity.
+    const lip=parts[part]==='face'?add('skin'):0
+    if(lip)regions[lip-1].feature='lip'
     if(!codes.has(m)){
       codes.set(m,materials.length+1)
       materials.push({id:materials.length+1,name:m.name||o.name,default_material:false,surfaces:[]})
     }
     const code=codes.get(m)
+    if(paint)for(let k=id-1;k<regions.length;k++){
+      const r=regions[k]
+      const kind=paintGroup(r,m,o.name,external,weaponMetals.has(m))
+      if(kind)r.paint=kind
+      if(kind==='metal'&&['RapierBlade','RapierPoint'].includes(o.name))r.blade=true
+    }
+    if(tracking)for(let k=id-1;k<regions.length;k++){
+      regions[k].material=code
+      if(group==='weapon'&&['RapierBlade','RapierPoint','RapierRidge','SpearShaft'].includes(o.name))
+        regions[k].stroke=o.name==='SpearShaft'?'shaft':'blade'
+    }
     materials[code-1].surfaces.push({mesh_index:index,surface:0})
-    const uniforms={mapped:!!m.map,diffuseMap:m.map||null,mask:mask||null,threshold:m.alphaTest||.08,
+    const uniforms={lip,rightEye,mapped:!!m.map,diffuseMap:m.map||null,mask:mask||null,threshold:m.alphaTest||.08,
       glow:m.emissive?.clone().multiplyScalar(m.emissiveIntensity??1)||new T.Color(0),surface:id,garment,materialCode:code,ground:false}
-    const data=new T.ShaderMaterial({vertexShader,fragmentShader,glslVersion:T.GLSL3,side:m.side,
+    if(tracking)uniforms.restScale=new T.Vector3()
+    const data=new T.ShaderMaterial({vertexShader,fragmentShader,glslVersion:T.GLSL3,side:m.side,defines:tracking?{TRACK:1}:{},
       uniforms:Object.fromEntries(Object.entries(uniforms).map(([k,value])=>[k,{value}]))})
     list.push({mesh:o,source:m,data})
   })
@@ -147,7 +190,11 @@ export function capture(view,p,plan){
     }
     restorePose()
   }
-  const {list,regions,materials}=surfaces(root)
+  const head=!view.sampleExternal&&(p.art?.face||p.art?.hair)&&character.face
+  const tracking=p.style==='pixel'&&p.stabilize&&p.tracking&&plan.clips.some(c=>c.frames_per_direction>=3)
+  const paint=hasMaterials(p),lighting=needsNormals(p)
+  const {list,regions,materials}=surfaces(root,head&&p.art.face,tracking,paint,!!view.sampleExternal)
+  let calibrated=false
   const shadow=p.maps.includes('shadow'),tilt=shadow?12:0
   const axes=plan.directions.map(a=>basis(a,tilt*Math.PI/180))
   const w=p.width*p.oversample,h=p.height*p.oversample
@@ -155,6 +202,41 @@ export function capture(view,p,plan){
   const data=new T.WebGLRenderTarget(w,h,{count:4})
   const camera=new T.OrthographicCamera(-1,1,1,-1,.05,16.05)
   const [px,py]=plan.pivot
+  const crop=camera.clone()
+  let detail,labels
+  // Head-local axes in output pixels. Do not frame from hair bounds:
+  // swinging braids, hats and offscreen locks would move the highlights.
+  function projectHead(a,m,result){
+    const matrix=head.face.matrixWorld
+    const up=new T.Vector3().setFromMatrixColumn(matrix,1)
+    const scale=up.length()/m
+    up.normalize()
+    const origin=head.pivot.clone().applyMatrix4(matrix)
+    const x=px+origin.dot(a.x)/m,y=py-origin.dot(a.y)/m
+    const iris=parseInt(state.iris.slice(1),16)
+    const right=state.splitIris?parseInt(state.irisRight.slice(1),16):iris
+    result.guide=new Float32Array([x,y,scale,up.dot(a.x),-up.dot(a.y),iris,right])
+    if(!p.art.face)return
+    const center=head.pivot.clone().add(new T.Vector3(0,.05,-.075)).applyMatrix4(matrix)
+    const side=Math.ceil(scale*.26)+2
+    const q=Math.min(32,Math.floor(144/side))
+    if(q<=p.oversample)return
+    const left=Math.round(px+center.dot(a.x)/m-side/2)
+    const top=Math.round(py-center.dot(a.y)/m-side/2)
+    result.rect=new Int32Array([left,top,side,q])
+    crop.copy(camera)
+    crop.left=(left-px)*m;crop.right=crop.left+side*m
+    crop.top=(py-top)*m;crop.bottom=crop.top-side*m
+    crop.updateProjectionMatrix()
+    const size=side*q
+    detail??=new T.WebGLRenderTarget(size,size,{colorSpace:T.SRGBColorSpace})
+    labels??=new T.WebGLRenderTarget(size,size,{count:4})
+    detail.setSize(size,size);labels.setSize(size,size)
+    // Keep every occluder in the scene, including hands and weapons.
+    renderer.setRenderTarget(detail)
+    renderer.render(scene,crop)
+    result.face_color=read(detail)
+  }
   if(original){
     const y=rig.bone('Hips').userData.rest.y
     for(let i=0;i<original.length;i+=3){
@@ -216,6 +298,7 @@ export function capture(view,p,plan){
     }
   }
   function read(rt,i=0){
+    const {width:w,height:h}=rt
     const bytes=new Uint8Array(w*h*4)
     renderer.readRenderTargetPixels(rt,0,0,w,h,bytes,0,i)
     return bytes
@@ -241,14 +324,25 @@ export function capture(view,p,plan){
       renderer.render(scene,camera)
       const result={color:read(target)}
       if(p.style==='pixel'){
+        if(head)projectHead(a,m,result)
         for(const {mesh,data} of list){
           mesh.material=data
           data.uniforms.ground.value=false
+          if(tracking&&!calibrated)data.uniforms.restScale.value.setFromMatrixScale(mesh.matrixWorld).multiplyScalar(256)
         }
-        renderer.setRenderTarget(data)
-        renderer.render(scene,camera)
-        result.ids=read(data)
-        for(const [i,key] of ['normal','emission','material_id'].entries())if(p.maps.includes(key))result[key]=read(data,i+1)
+        calibrated=true
+        if(tracking)result.units=new Float32Array([m*256])
+        function renderIds(rt,cam,prefix){
+          renderer.setRenderTarget(rt)
+          renderer.render(scene,cam)
+          result[prefix+'ids']=read(rt)
+          for(const [i,key] of ['normal','emission','material_id'].entries()){
+            if(tracking&&key==='material_id')result[prefix+'anchors']=read(rt,i+1)
+            else if(p.maps.includes(key)||lighting&&key==='normal')result[prefix+key]=read(rt,i+1)
+          }
+        }
+        if(result.rect)renderIds(labels,crop,'face_')
+        renderIds(data,camera,'')
         if(shadow){
           for(const {data} of list)data.uniforms.ground.value=true
           renderer.render(scene,camera)
@@ -266,6 +360,7 @@ export function capture(view,p,plan){
     framing:()=>({ground_world:[0,0,0],pivot:plan.pivot,base_yaw_deg:0,elevation_deg:tilt,vertical_metres:pixel*1.105*p.height}),
     dispose(){
       target.dispose();data.dispose()
+      detail?.dispose();labels?.dispose()
       for(const entry of blades)entry.widened?.dispose()
       for(const item of list)item.data.dispose()
     }}

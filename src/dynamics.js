@@ -20,7 +20,7 @@ export function bindDynamics(rig,b,bones,extra){
     extra.push(bone)
   }
   for(const bone of bones){
-    if(/^J_Sec_[LR]_(Skirt(Front|Back|Side)[012]?|(Tip|Lower)Sleeve)$/.test(bone.name))
+    if(/^J_Sec_([LR]_(Skirt(Front|Back|Side)[012]?|(Tip|Lower)Sleeve|HoodString[12])|C_Hood)$/.test(bone.name))
       b[bone.name.slice(6)]=bone
   }
   const {skinIndex,skinWeight,position}=rig.body.children[0].geometry.attributes
@@ -229,6 +229,17 @@ export function secondary(b,state,atTime,read,flow,id){
   soft('C_Hips','waist',mass*(1.12-.43*lower),.023)
   soft('C_Spine','waist',mass*(1.3-.69*lower),.009)
   soft('C_Chest','chest',mass*(.88-.37*lower),0)
+  if(b.C_Hood){
+    // Drive the hood and its two drawstrings from the baked chest signal.
+    // The lower segment trails the knot and swings away from the torso.
+    const sway=delay=>limit(v('chest0',delay)*3.2,.09)
+    const lift=delay=>limit(Math.abs(v('chest1',delay))*2.2-v('chest2',delay),.08)
+    b.C_Hood.rotation.set(-fabric*lift(.025),0,fabric*sway(.035)*.42)
+    for(const [side,k] of sides)for(const j of [1,2]){
+      const lag=.037*j+k*.004
+      b[side+'_HoodString'+j].rotation.set(fabric*Math.max(0,lift(lag)),0,fabric*sway(lag))
+    }
+  }
   for(const [side,k] of sides){
     const leg=side+'leg',hand=side+'hand'
     soft(side+'_UpperLeg',leg,mass*(.44+.59*lower),.014)

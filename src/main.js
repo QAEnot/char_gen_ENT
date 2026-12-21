@@ -1,3 +1,4 @@
+import {ageSettings,ageChannels,ageMatches} from './age'
 import {library,planRestore,storeProject} from './library'
 import {setupScenes} from './scene/studio'
 import {inspectGLB,projectGLB} from './glb'
@@ -25,10 +26,10 @@ import { setupSky } from './sky'
 import {motionTabs,motionPanel,connectPlayer,syncPlayer,restoreFamily} from './player'
 import {library as motions} from './motion'
 import {exportMotion,canTravel} from './export-motion'
-import { panel,tabs,button,icon,sets,sliders } from './panel'
-import {modular,separate,modularStart} from './wardrobe'
+import { panel,tabs,button,icon,sets,sliders,formatValue } from './panel'
+import {modular,separate,modularStart,menswear,menswearStart} from './wardrobe'
 import {firstLayer,isLayer,layerDefaults} from './underwear'
-import { initial,names,jointDefaults,physiqueDefaults } from './data'
+import { editorInitial as initial,names,male,malePreset,jointDefaults,physiqueDefaults } from './data'
 const $=q=>document.querySelector(q)
 const stage=$('#stage'),modal=$('dialog')
 const prev=[],next=[]
@@ -323,7 +324,20 @@ $('#panel').addEventListener('scroll',syncSections)
 $('#panel').onclick=e=>{
   const btn=e.target.closest('button')
   if(!btn)return
-  const {jump,shape,angle}=btn.dataset
+  const {jump,shape,angle,modelFamily,age,ageView}=btn.dataset
+  if(age!==undefined)return change(ageSettings(+age))
+  if(ageView){
+    frame(ageView==='face')
+    if(ageView!=='full'){
+      view.yaw=(ageView==='face'?-state.turn:90)*Math.PI/180
+      view.draw()
+    }
+    return
+  }
+  if(modelFamily!==undefined){
+    if(+modelFamily!==Number(male(state)))selectBase(+modelFamily*5)
+    return
+  }
   if(jump!==undefined||btn.id==='toPhysique'){
     const block=$('[data-block="'+(jump??3)+'"]')
     const area=$('#panel')
@@ -376,28 +390,49 @@ $('#panel').onclick=e=>{
   if(key==='outfit'){
     patch.bottom=modular(patch)?+value-modularStart:0
     Object.assign(patch,designSettings(patch.bottom))
+    if(menswear(patch))Object.assign(patch,{cloth:'#ffffff',bottomColor:'#ffffff',shoes:'#ffffff'})
     if(isLayer(patch.bottom)){
       Object.assign(patch,layerDefaults(patch.bottom))
       rack=3
       $('#panel').scrollTop=0
     }
   }
-  if(key==='base')Object.assign(patch,{...tailorDefaults,...layerDefaults(),outfit:+value,bottom:0,bottomColor:initial.bottomColor,hair:+value,hairColor:'',skin:initial.skin,iris:initial.iris,irisRight:initial.irisRight,splitIris:0,cloth:initial.cloth,shoes:initial.shoes,name:names.includes(state.name)?names[value]:state.name})
+  if(key==='base')return selectBase(+value)
   change(patch)
+}
+function selectBase(base){
+  const name=names.includes(state.name)?names[base]:state.name
+  // Change the appearance as one undoable edit. Preserve equipped weapons
+  // and project-level work (animations, looks, sprite and photo settings).
+  if(base>=5||male(state)){
+    const look=base>=5?malePreset(base):{...initial,base,hair:base,outfit:base}
+    const ages=Object.fromEntries(['age',...ageChannels].map(k=>[k,state[k]]))
+    change({...look,...ages,name,weapon:state.weapon,weaponColor:state.weaponColor})
+    return
+  }
+  change({...tailorDefaults,...layerDefaults(),base,outfit:base,bottom:0,bottomColor:initial.bottomColor,hair:base,hairColor:'',skin:initial.skin,iris:initial.iris,irisRight:initial.irisRight,splitIris:0,cloth:initial.cloth,shoes:initial.shoes,name})
 }
 $('#panel').oninput=e=>{
   const el=e.target,{slider,color}=el.dataset
   if(!slider&&!color)return
   beforeEdit??=state
-  state={...state,[slider||color]:slider?+el.value:el.value}
+  state=slider==='age'?{...state,...ageSettings(+el.value)}:{...state,[slider||color]:slider?+el.value:el.value}
   if(slider){
     for(const button of $('#panel').querySelectorAll('[data-shape]')){
       const {shape,index}=button.dataset
       const {patch}=presets[shape][index]
       button.setAttribute('aria-pressed',Object.keys(patch).every(k=>state[k]===patch[k]))
     }
-    $('#out-'+slider).textContent=el.value+(sliders[slider][3]||'')
-    el.style.setProperty('--pct',(el.value-el.min)*100/(el.max-el.min)+'%')
+    if(slider==='age'||ageChannels.includes(slider)){
+      for(const button of $('#panel').querySelectorAll('[data-age]'))
+        button.setAttribute('aria-pressed',ageMatches(state,+button.dataset.age))
+    }
+    for(const key of slider==='age'?['age',...ageChannels]:[slider]){
+      const input=key===slider?el:$('[data-slider="'+key+'"]')
+      input.value=state[key]
+      $('#out-'+key).textContent=formatValue(key,state[key])
+      input.style.setProperty('--pct',(input.value-input.min)*100/(input.max-input.min)+'%')
+    }
   }
   render()
 }
@@ -408,7 +443,7 @@ $('#panel').onchange=e=>{
 }
 $('#panel').ondblclick=e=>{
   const k=e.target.closest('.row')?.querySelector('input').dataset.slider
-  if(k)change({[k]:initial[k]})
+  if(k)change(k==='age'?ageSettings():{[k]:initial[k]})
 }
 $('#full').onclick=()=>frame()
 $('#face').onclick=()=>frame(true)
@@ -513,6 +548,8 @@ function applyLook(data){
 function project(){
   const {motion,speed,loop,progress,playing}=view
   const data={...state}
+  // Keep old projects byte-compatible if none of the age controls changed.
+  if(ageMatches(state,initial.age))for(const k of ['age',...ageChannels])delete data[k]
   if(sprites.active)data.sprites=sprites.settings
   if(!data.sprites)delete data.sprites
   if(photo.active)data.photo=photo.settings
@@ -525,7 +562,7 @@ $('#rename').onclick=()=>rename()
 $('#save').onclick=()=>scenes.active?scenes.save():sprites.external?sprites.saveSource():rename(true)
 function readCharacter(data){
   // Keep the original geometry for projects saved before each slider existed.
-  data={...tailorDefaults,...detailDefaults,weapon:0,weaponColor:initial.weaponColor,...physiqueDefaults,...jointDefaults,...layerDefaults(),bottom:0,bottomColor:initial.bottomColor,bustSize:initial.bustSize,bustVolume:initial.bustVolume,
+  data={...ageSettings(Number.isInteger(data.age)?data.age:undefined),...tailorDefaults,...detailDefaults,weapon:0,weaponColor:initial.weaponColor,...physiqueDefaults,...jointDefaults,...layerDefaults(),bottom:0,bottomColor:initial.bottomColor,bustSize:initial.bustSize,bustVolume:initial.bustVolume,
     gluteSize:initial.gluteSize,gluteVolume:initial.gluteVolume,...data}
   const patch={score:readScore(data.score,motions),photo:readPhoto(data.photo),sprites:readSprites(data.sprites)}
   patch.reel=readReel(data.reel,patch.score,motions)
@@ -724,7 +761,15 @@ $('#random').onclick=()=>{
   view.stop()
   if(tab===7)tab=6
   const rnd=n=>Math.floor(Math.random()*n)
-  const base=rnd(5)
+  const base=rnd(5)+(male(state)?5:0)
+  if(male(state)){
+    const appearance=malePreset(base)
+    change({...appearance,...ageSettings(),name:names.includes(state.name)?names[base]:state.name,
+      outfit:menswearStart+rnd(2),hair:[11,12,0,3][rnd(4)],pose:rnd(5),height:168+rnd(27),
+      item:rnd(6),turn:rnd(25)-12,tilt:rnd(11)-5,smile:rnd(42),expression:rnd(4),emotion:25+rnd(40)})
+    frame()
+    return
+  }
   const variants=[...Array.from({length:modularStart+firstLayer},(_,i)=>i),...designIds.map(i=>modularStart+i)]
   const outfit=variants[rnd(variants.length)],id=outfit-modularStart
   change({...initial,base,name:names.includes(state.name)?names[base]:state.name,hair:rnd(sets.hair.length),outfit,bottom:designIds.includes(id)?id:rnd(firstLayer),...designSettings(id),item:rnd(6),pose:rnd(5),height:155+rnd(26),head:30+rnd(40),shoulders:25+rnd(50),

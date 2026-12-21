@@ -1,7 +1,8 @@
 import {photoUniforms} from './photo-light'
 import {sculptFace} from './face'
 import {physique,shapeLimbs} from './physique'
-import {skinHair,linkHair,sweepHair} from './rigging'
+import {faceSource,male} from './data'
+import {bindPectorals,skinHair,linkHair,sweepHair} from './rigging'
 import {hairSource,hairTint,attachLocks} from './hair'
 import {asset} from './assets'
 import * as T from 'three'
@@ -9,8 +10,8 @@ import {bindMotion,resetMotion,staticPose,ground} from './motion'
 import {equip,freeLeft} from './weapons'
 import {fitWeapon} from './weapon-poses'
 import {updateJoints} from './joints'
-import {tint} from './tint'
-import {prepareWardrobe,modular,modularStart} from './wardrobe'
+import {tint,silverHair} from './tint'
+import {prepareWardrobe,modular,modularStart,menswear,menswearStart} from './wardrobe'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 
 const rad = Math.PI / 180
@@ -122,7 +123,7 @@ export function loadModel(id,cache=shared) {
   const wardrobe=id===modularStart
   return cache[id] ??= loader.loadAsync(asset('models/'+(wardrobe?1:id)+'.glb')).then(({scene,userData})=>{
     const body=scene.getObjectByName('Body'), face=scene.getObjectByName('Face')
-    const hair=scene.getObjectByName('Hair001'), cap=scene.getObjectByName('Cap')
+    const strands=scene.getObjectByName('Hair001'),cap=scene.getObjectByName('Cap')
     const head=scene.getObjectByName('J_Bip_C_Head')
     const pivot=new T.Vector3().fromArray(userData.pivot)
     const bone=(name,side='C')=>scene.getObjectByName('J_Bip_'+side+'_'+name)
@@ -130,13 +131,16 @@ export function loadModel(id,cache=shared) {
       if(o.isMesh){stylize(o.material);o.frustumCulled=false}
       if(o.isBone) o.userData.rest=o.position.clone()
     })
-    for(const obj of [face,hair,cap]) {
+    const hair=strands.isMesh?new T.Group().add(strands):strands
+    if(!scene.getObjectByName('J_Sec_L_Bust1'))bindPectorals(scene,body.children[0])
+    for(const obj of [face,hair,cap].filter(Boolean)) {
       obj.removeFromParent()
       obj.position.copy(pivot).negate()
     }
     const cut=new T.Group()
     skinHair(hair,pivot,'Fringe')
-    cut.add(hair,cap)
+    cut.add(hair)
+    if(cap)cut.add(cap)
     const line=hair.children[0].geometry.attributes.position
     const base=rest(line)
     const regions=torsoRegions(scene,body.children[0].geometry.attributes.position.array)
@@ -222,7 +226,8 @@ export class Character {
   accessory=new T.Group()
   async set(s) {
     const version=this.version=Symbol()
-    const [rig,face,hair]=await Promise.all([modular(s)?modularStart:s.outfit,s.base,hairSource(s.hair)].map(id=>loadModel(id,this.models)))
+    const bodyId=menswear(s)?6+s.outfit-menswearStart:modular(s)?modularStart:s.outfit
+    const [rig,face,hair]=await Promise.all([bodyId,faceSource(s),hairSource(s.hair)].map(id=>loadModel(id,this.models)))
     if(version!==this.version)return false
     this.root.clear()
     this.root.add(rig.scene)
@@ -247,7 +252,8 @@ export class Character {
     const {rig,hair,accessory}=this
     const {bone,body,head}=rig
     resetMotion(rig)
-    const proportion=1+.115*range(s.head)
+    const refit=male(s)&&!menswear(s)
+    const proportion=(1+.115*range(s.head))*(refit?.942:1)
     head.scale.setScalar(proportion)
     const leg=.12*range(s.legs)
     const hips=bone('Hips')
@@ -262,9 +268,9 @@ export class Character {
     this.root.scale.setScalar(s.height/100/height)
     for(const [side,k] of [['L',-1],['R',1]]){
       const arm=bone('UpperArm',side)
-      arm.scale.x=1+.11*range(s.arms)
+      arm.scale.x=1+.11*range(s.arms)+(refit?.069:0)
       const shoulder=bone('Shoulder',side)
-      shoulder.position.x=shoulder.userData.rest.x+k*.024*range(s.shoulders)
+      shoulder.position.x=shoulder.userData.rest.x+k*(.024*range(s.shoulders)+(refit?.022:0))
       bone('UpperLeg',side).scale.y=1+leg
       bone('Foot',side).scale.y=1/(1+leg)
     }
@@ -277,14 +283,21 @@ export class Character {
     const pos=body.children[0].geometry.attributes.position, base=rest(pos)
     const normal=body.children[0].geometry.attributes.normal
     normal.array.set(rest(normal))
-    const waist=range(s.waist), hip=range(s.hips)
+    const waist=range(s.waist)+(refit?.47:0), hip=range(s.hips)-(refit?.85:0)
     for(let i=0;i<base.length;i+=3){
       const x=base[i],y=base[i+1]-hips.userData.rest.y
       const w=1+.19*waist*gaussian((y-.117)/.083)+.125*hip*gaussian((y+.049)/.128)
-      pos.array[i]=x*w;pos.array[i+1]=base[i+1];pos.array[i+2]=base[i+2]*w
+      const taper=refit?1+.085*gaussian((y-.261)/.105)*(1-T.MathUtils.smoothstep(Math.abs(x),.135,.24))
+        -.135*gaussian((y+.165)/.139)*T.MathUtils.smoothstep(Math.abs(x),.038,.14):1
+      pos.array[i]=x*w*taper;pos.array[i+1]=base[i+1];pos.array[i+2]=base[i+2]*w
     }
     const bust=range(s.bustSize), depth=range(s.bustVolume)
-    shapeRegion(rig,rig.regions.chest,.15*bust,.20*bust,depth*(depth<0 ? -.021 : -.032),.016*range(s.bustLift),.009*range(s.bustSpacing))
+    if(male(s)){
+      // The original separates are cut on a short, curved pattern block.
+      // Ease their front into a shallower plane, keeping the chest sliders live.
+      const native=menswear(s)
+      shapeRegion(rig,rig.regions.chest,.10*bust,.12*bust,(native?0:.036)-.016*depth,.012*range(s.bustLift),.006*range(s.bustSpacing))
+    }else shapeRegion(rig,rig.regions.chest,.15*bust,.20*bust,depth*(depth<0 ? -.021 : -.032),.016*range(s.bustLift),.009*range(s.bustSpacing))
     const glutes=range(s.gluteSize)
     shapeRegion(rig,rig.regions.glutes,.12*glutes,.16*glutes,.024*range(s.gluteVolume),.018*range(s.gluteLift))
     rig.physique(s,base)
@@ -301,8 +314,8 @@ export class Character {
     else body.traverse(o=>{
       if(!o.isMesh)return
       const m=o.material
-      if(m.name.includes('SKIN'))tint(m,s.skin,'body',s.cloth)
-      else tint(m,m.name.includes('Shoes')?s.shoes:s.cloth,'fabric')
+      if(m.name.includes('SKIN'))tint(m,s.skin,'body',menswear(s)?'#ffffff':s.cloth)
+      else tint(m,m.name.includes('Shoes')?s.shoes:m.name.includes('Bottoms')?s.bottomColor:s.cloth,'fabric')
     })
     hair.cut.traverse(o=>{
       if(!o.isMesh)return
@@ -312,6 +325,7 @@ export class Character {
         m.color.set(hairTint(s))
         if(m.name.endsWith('02'))m.color.multiplyScalar(.62)
       }
+      if(!m.name.endsWith('03'))silverHair(m,s.grayHair)
     })
     // Match the crown of the hairstyle to the face, preserving clearance over the scalp.
     const crown=(s.base===2||s.outfit===2?1.035:1)/(s.hair===2?1.025:1)

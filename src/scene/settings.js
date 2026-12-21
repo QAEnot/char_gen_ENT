@@ -1,5 +1,5 @@
 import {availableClips} from '../sprites/capture'
-import {initial,names} from '../data'
+import {initial,names,malePreset} from '../data'
 import {lightPreset,defaults} from '../photo-settings'
 
 export const maxActors=4
@@ -38,6 +38,7 @@ export function arrange(actors,layout){
   })
 }
 export function sampleCharacter(i){
+  if(i>=5)return {...malePreset(i),turn:0}
   return {...initial,name:names[i],base:i,hair:[0,5,7,9,8][i],outfit:i,pose:[1,0,2,1,0][i],turn:0,tilt:0,
     height:[168,161,172,166,176][i]}
 }

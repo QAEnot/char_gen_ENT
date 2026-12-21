@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOVA · Рисованные материалы</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:32px 4vw 56px;max-width:1600px;background:#111119;color:#faf8ff;font:15px/1.5 system-ui,sans-serif;--muted:#b3b0c6;--purple:#ccb6ff;--line:#393646;--mint:#81e7cd}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,3vw,44px);line-height:1.13;letter-spacing:-.04em;margin:12px 0}h2{font-size:20px;letter-spacing:-.02em}h3{font-size:15px;line-height:1.4}p{color:var(--muted);max-width:83ch}b{color:#fff;font-weight:600}.logo{font-size:12px;letter-spacing:.15em;font-weight:800;color:var(--purple)}.logo i{color:var(--mint);margin-right:12px}
+header,.flex,.switch,.controls,.player,.row,.bg{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{justify-content:space-between;align-items:end;margin-bottom:24px}.switch{padding:4px;background:#201e2e;border-radius:12px;gap:3px}
+button,select{cursor:pointer;border:none;background:transparent;padding:9px 13px;color:#c5c2d5;font:600 14px/1.2 system-ui,sans-serif;border-radius:8px;font-variant-numeric:tabular-nums}button:hover,select{background:#302c41;color:white}button[aria-pressed=true],#toggle{background:var(--purple);color:#21193c}button:disabled, input:disabled{opacity:.42;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--mint);outline-offset:2px}.controls{justify-content:space-between;gap:14px}.controls button{padding:8px 11px}.bg button{width:26px;height:26px;border-radius:100%;border:1px solid #ffffff4d}.bg button[aria-pressed=true]{outline:2px solid white;outline-offset:2px}.controls label,.bg{font-size:13px;color:var(--muted);gap:10px}.bg{padding-right:4px}
+#caption{margin:16px 0 12px;color:#b1acc5;font-size:14px}#cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+article{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#1c1b29}article h3{padding:14px 14px;display:flex;gap:10px;align-items:center}article h3 span{color:var(--purple);font-size:13px}article:nth-child(n+3) h3 span{color:var(--mint)}article p{font-size:13px;padding:12px 15px 16px}
+.stage{display:grid;place-items:center;aspect-ratio:1/1;overflow:hidden;background:var(--paper)}canvas{display:block;image-rendering:pixelated;max-width:100%;max-height:100%}.player{padding:18px 0 24px;gap:9px;font-size:13px;flex-wrap:nowrap}.player input{min-width:36px;flex:1;accent-color:var(--mint);cursor:pointer}#toggle{width:93px}#frame{font-variant-numeric:tabular-nums;text-align:center;min-width:64px}#playback{background:#252236}
+.grid{display:grid;grid-template-columns:1.15fr 1fr;gap:32px;border-top:1px solid var(--line);padding-top:24px}.grid p{font-size:14px;margin:8px 0 14px}.row{display:grid;grid-template-columns:90px 1fr 82px;text-align:right;font-size:13px;padding:3px 4px;font-weight:500;line-height:1.45;width:100%;font-variant-numeric:tabular-nums} .row strong{font-weight:550;color:var(--purple)}.row.active{background:#353148;color:white}.row i{display:block;height:8px;background:#2c293a;border-radius:3px;overflow:hidden}.row em{display:block;height:100%;background:#a48add}.row.active em{background:var(--mint)}.row.active strong{color:var(--mint)}
+#note{padding:14px 18px;background:#222031;border-radius:12px;border-left:3px solid var(--mint);color:#dfdaee}small{color:var(--muted);font-size:12px}.sources{margin-top:24px;border-top:1px solid var(--line);padding-top:18px}summary{cursor:pointer;color:var(--purple)}li{margin:6px 0}a{color:var(--purple)}
+@media(max-width:980px){#cards{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:1fr}body{padding-top:18px}.stage{max-height:350px;margin:auto}article{background:#1b1925}article h3{font-size:14px;padding:10px}article p{padding:10px}.player button{padding:8px}#toggle{width:auto}.player{gap:4px}#frame{min-width:45px}.switch button{padding:8px 9px}.stage{width:100%}}
+@media(max-width:500px){body{font-size:14px}article h3{font-size:12px;gap:6px}#cards{gap:7px}.controls{gap:8px}.switch{width:100%;justify-content:space-between}.switch button,.controls button{font-size:12px;padding:7px 8px}article p{font-size:12px}.player button,.player select{font-size:12px}#frame{font-size:11px}}
+</style>
+<body>
+<header><div><div class="logo"><i>✦</i>NOVA　 /　 ЛАБОРАТОРИЯ СПРАЙТОВ</div><h1>Рисованные материалы · 1.4</h1><p>Сравните блики на клинке, складки на ткани и тени на коже. Выберите материал, чтобы приглушить остальные зоны.</p></div>
+<div class="switch" id="clips"><button data-v="walk">Ходьба</button><button data-v="dance">Танец</button><button data-v="spearRise">Копьё</button></div></header>
+<div class="controls"><div id="sizes" class="switch" aria-label="Сторона холста в пикселях"></div>
+<div class="switch" id="focus" aria-label="Выделить материал"></div><div class="flex"><label class="flex">Масштаб <select id="zoom"><option value="0">Весь кадр</option><option value="-1">Крупный план</option><option value="1">1:1</option></select></label></div>
+<div class="bg" id="back">Фон</div></div>
+<div id="caption"></div>
+<section id="cards">
+<article><h3><span>A</span>Рисованный 1.3</h3><div class="stage"><canvas></canvas></div><p>Исходное освещение. Новые эффекты выключены.</p></article>
+<article><h3><span>B</span>Мягкий свет</h3><div class="stage"><canvas></canvas></div><p>Матовая ткань, сатиновый металл и мягкие переходы на коже.</p></article>
+<article><h3><span>C</span>Выразительный свет</h3><div class="stage"><canvas></canvas></div><p>Глубокие складки, полированный металл и тёплые полутона кожи.</p></article>
+<article><h3><span>D</span>Зоны рисунка</h3><div class="stage"><canvas></canvas></div><p><b style="color:#68ddc2">Ткань</b> · <b style="color:#ffcb69">Металл</b> · <b style="color:#fa908d">Кожа</b>. Остальные поверхности отмечены серым.</p></article>
+</section>
+<div class="player"><button id="toggle">Пауза</button><button id="prev" aria-label="Предыдущий кадр">◀</button><input id="seek" type="range" min="0" value="0" aria-label="Кадр"><button id="next" aria-label="Следующий кадр">▶</button><span id="frame"></span><select id="playback" aria-label="Скорость"><option value="1">1×</option><option value=".5">½×</option><option value=".25">¼×</option></select></div>
+<div class="grid">
+<section><h2>Площадь на текущем кадре</h2><p>Считаются только видимые пиксели. Нажмите на строку, чтобы выделить зону.</p><div id="bars"></div></section>
+<section><h2>На что обратить внимание</h2><p id="statText"></p><p id="note">В редакторе откройте «Спрайты → Стиль → Рисованный → Материалы». Каждый эффект можно настроить отдельно. При ограниченной палитре проверьте результат в масштабе 1:1.</p><small>Пробел — пауза. Стрелки ← → листают кадры. Если холст шире карточки, он уменьшается до доступной ширины.</small></section>
+</div>
+<details class="sources"><summary>Условия сравнения</summary><p>Все варианты рассчитаны по одним исходным кадрам NOVA-materials.json. Голова 148%, кисти 116%, выборка 3×3. У каждого варианта собственная палитра до 56 цветов, общая для всего клипа. Поэтому при смене обработки могут меняться и соседние оттенки. Стабилизация «С контуром» включена. Выделение материала действует только при просмотре.</p></details>
+<script>
+const data=DATASET
+const $=id=>document.getElementById(id)
+const canvases=Array.from(document.querySelectorAll('canvas'))
+let key='walk',size=144,idx=0,row,img,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,last=0,elapsed=0
+const button=(id,v,title)=>{const b=document.createElement('button');b.dataset.v=v;b.textContent=title;$(id).append(b);return b}
+const select=(id,v)=>{for(const b of $(id).querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.v===String(v)))}
+const sizes=data.filter(r=>r.key==='walk').map(r=>r.n)
+for(const n of sizes)button('sizes',n,n)
+for(const [v,title] of [['#39354e','Сумерки'],['#151326','Ночь'],['#9894aa','Серый'],['#faf0db','Бумага'],['#659281','Лес']]){
+ const b=button('back',v,'');b.title=title;b.setAttribute('aria-label',title);b.style.background=v
+ b.onclick=()=>{select('back',v);document.body.style.setProperty('--paper',v)}
+}
+$('back').firstElementChild.click()
+for(const b of $('clips').children)b.onclick=()=>{key=b.dataset.v;idx=0;update()}
+for(const b of $('sizes').children)b.onclick=()=>{size=+b.dataset.v;update()}
+const names=['Все','Ткань','Металл','Кожа']
+const tints=['#aca4c3','#68ddc2','#ffcb69','#fa908d']
+const codes=tints.map(s=>parseInt(s.slice(1),16))
+let zone=0
+function focusZone(i){
+ zone=i;select('focus',zone);render()
+}
+const bars=names.map((name,i)=>{
+ button('focus',i,name).onclick=()=>focusZone(i)
+ const b=button('bars',i,'')
+ b.innerHTML='<span>'+(i?name:'Весь силуэт')+'</span><i><em style="background:'+tints[i]+'"></em></i><strong></strong>'
+ b.onclick=()=>focusZone(i)
+ return b
+})
+select('focus',0)
+function render(){
+ if(!img?.naturalWidth)return
+ const w=canvases[0].parentElement.clientWidth,mode=+$('zoom').value
+ const s=mode<0?Math.round(size*.53):size
+ const left=Math.round((size-s)*.5),top=mode<0?Math.round(size*.105):0
+ const zoom=mode===1?1:Math.max(1,Math.floor(w/s))
+ const counts=[0,0,0,0]
+ const tmp=document.createElement('canvas')
+ tmp.width=tmp.height=size
+ const read=tmp.getContext('2d',{willReadFrequently:true})
+ read.drawImage(img,0,(idx*4+3)*size,size,size,0,0,size,size)
+ const mask=read.getImageData(0,0,size,size).data
+ const groups=new Uint8Array(size*size)
+ for(let j=0;j<mask.length;j+=4){
+   if(!mask[j+3])continue
+   const c=codes.indexOf(mask[j]*65536+mask[j+1]*256+mask[j+2])
+   counts[0]++
+   if(c>0){groups[j/4]=c;counts[c]++}
+ }
+ bars.forEach((b,i)=>{
+   b.className='row'+(zone===i?' active':'')
+   b.querySelector('em').style.width=100*counts[i]/Math.max(1,counts[0])+'%'
+   b.querySelector('strong').textContent=counts[i].toLocaleString('ru-RU')+' px'
+ })
+ canvases.forEach((canvas,i)=>{
+   if(canvas.width!==s||canvas.height!==s){canvas.width=s;canvas.height=s}
+   const ctx=canvas.getContext('2d',{willReadFrequently:true})
+   ctx.clearRect(0,0,s,s)
+   ctx.drawImage(img,left,(idx*4+i)*size+top,s,s,0,0,s,s)
+   if(zone){
+     const layer=ctx.getImageData(0,0,s,s),a=layer.data
+     for(let j=0;j<s*s;j++)if(groups[(top+Math.floor(j/s))*size+left+j%s]!==zone)a[j*4+3]*=.16
+     ctx.putImageData(layer,0,0)
+   }
+   canvas.style.width=canvas.style.height=Math.min(w,zoom*s)+'px'
+ })
+ $('caption').textContent=row.angle+'°　 /　 '+size+' × '+size+' px　 /　 '+(w<s?'по ширине':zoom+'×')+'　 /　 '+row.fps+' кадров/с'
+ $('frame').textContent=(idx+1)+' / '+row.count
+ $('seek').value=idx
+}
+function sync(){
+ const can=row.count>1
+ for(const c of ['toggle','prev','next','seek','playback'])$(c).disabled=!can
+ $('toggle').textContent=!can?'Поза':playing?'Пауза':'Играть'
+}
+function update(){
+ row=data.find(r=>r.n===size&&r.key===key);idx%=row.count;elapsed=0
+ select('clips',key);select('sizes',size)
+ $('statText').textContent=key==='walk'?'Сравните линию рапиры и свет на наушниках. В крупном плане видны переходы на рукавах и воротнике.':key==='dance'?'Следите за складками во время поворота корпуса. Сравните свет на ногах в быстрых позах.':'Полировка меняет отражение на наконечнике. Тёмное древко и светящиеся вставки сохраняют свой рисунок.'
+ $('seek').max=row.count-1
+ sync()
+ const next=new Image();img=next;next.onload=()=>{if(img===next)render()};next.src='data:image/png;base64,'+row.data
+}
+function step(i){idx=(i+row.count)%row.count;playing=false;elapsed=0;sync();render()}
+$('seek').oninput=e=>step(+e.target.value)
+$('toggle').onclick=()=>{playing=!playing;sync()}
+$('prev').onclick=()=>step(idx-1)
+$('next').onclick=()=>step(idx+1)
+$('zoom').onchange=render
+document.onkeydown=e=>{
+ if(e.target.matches('input,select,button')||row.count<2)return
+ if(!['Space','ArrowLeft','ArrowRight'].includes(e.code))return
+ e.preventDefault()
+ if(e.code==='Space')$('toggle').click();else step(idx+(e.code==='ArrowLeft'?-1:1))
+}
+function tick(t){
+ if(img.complete&&playing&&row.count>1){
+  elapsed+=Math.min(120,t-last)*+$('playback').value
+  if(elapsed>=row.times[idx]){elapsed-=row.times[idx];idx=(idx+1)%row.count;render()}
+ }
+ last=t;requestAnimationFrame(tick)
+}
+update();new ResizeObserver(render).observe(canvases[0].parentElement);requestAnimationFrame(tick)
+</script></body></html>

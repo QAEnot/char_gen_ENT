@@ -1,5 +1,8 @@
 import * as T from 'three'
 
+// Shared by the sprite pass, without changing the materials exported to GLB.
+export const weaponMetals=new WeakSet()
+
 // Grip origin at the centre of the fist. Y points towards the index finger,
 // Z follows the knuckles. The same geometry is rendered for the library cards.
 export const arsenal=[
@@ -38,6 +41,7 @@ export function makeWeapon(id,tint){
   const mat=(color,emissive=0)=>new T.MeshStandardMaterial({color,roughness:.48,metalness:.22,emissive})
   const ink=mat(0x16142e),blue=mat(0x433f71),edge=mat(0xb7bde4),white=mat(0xfffaff)
   const gold=mat(0xffb440),light=mat(tint,tint)
+  for(const material of [edge,white,gold])weaponMetals.add(material)
   light.emissiveIntensity=.9
   const add=(geo,m,x=0,y=0,z=0,rx=0,ry=0,rz=0)=>{
     const part=new T.Mesh(geo,m)
@@ -113,10 +117,11 @@ export function makeWeapon(id,tint){
       return mesh
     }
     const steel=mat(0xcfd8ff)
+    weaponMetals.add(steel)
     steel.flatShading=true
     blade(steel,.163,1.065,.016,.0052,.5).name='RapierBlade'
     blade(white,1.065,1.151,.0052,0,.5).name='RapierPoint'
-    blade(light,.165,1.05,.0046,.00155,2.08)
+    blade(light,.165,1.05,.0046,.00155,2.08).name='RapierRidge'
   }else if(id===2||id===5){
     const spear=id===2,knife=id===5
     if(knife)handle(.103,.010)

@@ -53,7 +53,7 @@
 .sc-choices{flex-direction:column;gap:10px;margin-top:18px;max-height:62vh;overflow:auto}
 .sc-choices button{width:100%;flex-shrink:0;white-space:normal;overflow-wrap:anywhere}
 .sc-choices .outline{min-height:42px;height:auto;padding:8px;font-size:13px}
-.sc-bases{width:100%;gap:5px}
+.sc-bases{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%;gap:5px}
 .sc-bases button{flex:1;flex-direction:column;min-width:0;border-radius:8px;background:#2c293a;padding:0 0 8px;font-size:12px}
 .sc-bases img{width:100%;border-radius:8px 8px 0 0}
 #sceneStudio.wide{grid-template-columns:100%;grid-template-rows:100%}

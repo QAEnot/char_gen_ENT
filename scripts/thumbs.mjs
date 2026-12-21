@@ -20,6 +20,29 @@ const data=await page.evaluate(async(mode)=>{
    camera.updateProjectionMatrix();renderer.render(scene,camera)
    result[key]=renderer.domElement.toDataURL('image/webp',.94).split(',')[1]
  }
+ if(mode==='men'){
+   const {malePreset,men}=await import('/src/data.js')
+   const {presets}=await import('/src/details.js')
+   const light=new T.DirectionalLight(0xfffaff,.85)
+   light.position.set(-2,3,4)
+   scene.add(light)
+   for(let i=0;i<men.length;i++){
+     const s=malePreset(i+5)
+     await shot('base'+(5+i),s,-.009,.33,-.41)
+     if(i<2){
+       await shot('outfit'+s.outfit,{...s,cloth:'#ffffff',bottomColor:'#ffffff'},-.69,1.21,-.24)
+       await shot('hair'+s.hair,s,-.019,.41,.62)
+     }
+   }
+   for(const type of ['maleFigure','malePortrait']){
+     for(const [i,{patch}] of presets[type].entries()){
+       const s={...malePreset(5),turn:0,...patch}
+       if(type==='malePortrait')await shot(type+i,s,-.001,.25,-.06)
+       else await shot(type+i,s,-.545,1.02,-.22)
+     }
+   }
+   return result
+ }
  if(mode==='atelier'){
    const {designIds,designSettings}=await import('/src/atelier.js')
    const light=new T.DirectionalLight(0xfffaff,.85)
@@ -40,7 +63,8 @@ const data=await page.evaluate(async(mode)=>{
  }
  if(mode==='shapes'){
    const {presets}=await import('/src/details.js')
-   for(const [type,sets] of Object.entries(presets)){
+   for(const type of ['portrait','figure']){
+     const sets=presets[type]
      for(const [i,{patch}] of sets.entries()){
        const s={...initial,base:3,hair:0,outfit:7,bottom:2,turn:0,tilt:0,pose:0,...patch}
        if(type==='portrait')await shot(type+i,s,-.001,.233,-.06)

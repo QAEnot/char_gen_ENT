@@ -1,10 +1,11 @@
+import {ageChannels,ageSteps,ageMatches} from './age'
 import {options,skirted,loose,designIds,outfitKeys} from './atelier'
 import {presets,bodyDetails,faceDetails} from './details'
 import {layerIds,prints,isLayer,layerIcon} from './underwear'
-import {tops,bottoms,modular,modularStart} from './wardrobe'
+import {tops,bottoms,modular,modularStart,menswear,menswearStart} from './wardrobe'
 import {arsenal} from './weapons'
 import {asset} from './assets'
-import {names,styles,items,stances,suits,initial} from './data'
+import {names,styles,items,stances,suits,editorInitial as initial,male} from './data'
 import {
   createElement, Grid3x3,Bone,Swords,HeartPulse,Sparkles,Undo2,Redo2,FolderOpen,Save,Download,ChevronDown,Check,Shirt,Glasses,
   RotateCcw,RotateCw,Minus,Plus,Scan,ScanFace,Orbit,Image,Camera,Maximize,Minimize,
@@ -33,6 +34,8 @@ const proportion=label=>[label,-25,125]
 const facial=label=>[label,-15,115]
 const fields=(list,range)=>Object.fromEntries(Object.entries(list).map(([k,label])=>[k,range(label)]))
 export const sliders={
+  age:['Возраст',18,85],faceAge:['Черты лица',18,85],wrinkles:['Морщины',0,100,'%'],
+  grayHair:['Седина',0,100,'%'],stoop:['Наклон корпуса',0,100,'%'],
   coatLength:['Длина верха'],sleeveWidth:['Ширина рукавов'],coatFit:['Свобода облегания'],
   skirtLength:['Длина юбки'],skirtFlare:['Расклёшенность'],bootHeight:['Высота голенища'],
   fabricWeight:['Плотность ткани'],motifSize:['Масштаб рисунка',45,185,'%'],motifOpacity:['Насыщенность рисунка',0,100,'%'],
@@ -83,16 +86,24 @@ function pictures(k,state,ids=sets[k].map((_,i)=>i)) {
 function section(title,html,keys=''){
   return `<section><h2>${title}${keys?`<button data-reset="${keys}" class="reset" title="Вернуть исходные значения">${icon('RotateCcw')}Сбросить</button>`:''}</h2>${html}</section>`
 }
+const pecLabels={bustSize:'Ширина грудных мышц',bustVolume:'Объём грудных мышц',bustLift:'Высота грудных мышц',bustSpacing:'Расстояние между мышцами',bustMotion:'Динамика грудных мышц'}
 const limits={
   fabricWeight:['Лёгкая','Тяжёлая'],
   muscleLength:['Короткие','Длинные'],
   fatDistribution:['Мужской · талия','Женский · бёдра']
 }
+export function formatValue(key,value){
+  if(key!=='age'&&key!=='faceAge')return value+(sliders[key][3]||'')
+  const last=value%10
+  const unit=value%100>=11&&value%100<=14?'лет':last===1?'год':last>=2&&last<=4?'года':'лет'
+  return value+' '+unit
+}
 export function controls(keys,s){
   return `<div class="sliders">${keys.split(' ').map(k=>{
-    const [label,min=0,max=100,unit='']=sliders[k]
+    const [title,min=0,max=100]=sliders[k]
+    const label=male(s)&&pecLabels[k]||title
     const endpoints=limits[k]?`<span class="endpoints"><span>${limits[k][0]}</span><span>${limits[k][1]}</span></span>`:''
-    return `<label class="row"><span>${label}</span><output id="out-${k}">${s[k]+unit}</output><input type="range" min="${min}" max="${max}" value="${s[k]}" data-slider="${k}" aria-label="${label}" title="От ${min}${unit} до ${max}${unit}" style="--pct:${100*(s[k]-min)/(max-min)}%;--default:${100*(initial[k]-min)/(max-min)}%">${endpoints}</label>`
+    return `<label class="row"><span>${label}</span><output id="out-${k}">${formatValue(k,s[k])}</output><input type="range" min="${min}" max="${max}" value="${s[k]}" data-slider="${k}" aria-label="${label}" title="От ${formatValue(k,min)} до ${formatValue(k,max)}" style="--pct:${100*(s[k]-min)/(max-min)}%;--default:${100*(initial[k]-min)/(max-min)}%">${endpoints}</label>`
   }).join('')}</div>`
 }
 function palette(key,s) {
@@ -147,8 +158,8 @@ function wardrobe(s,rack) {
   if(rack===7)return switcher+closet(s)
   if(rack===3)return switcher+'<div class="underwear">'+underwear(current)+'</div>'
   const topKey=isLayer(top)?'innerTop':'cloth',bottomKey=isLayer(bottom)?'innerBottom':'bottomColor'
-  const upper=section(split?'Оттенок верха':'Оттенок одежды',palette(topKey,s))
-  const lower=split?section('Оттенок низа',palette(bottomKey,s)):''
+  const upper=section(split||menswear(s)?'Оттенок верха':'Оттенок одежды',palette(topKey,s))
+  const lower=split||menswear(s)?section('Оттенок низа',palette(bottomKey,s)):''
   const shoes=section('Оттенок обуви',palette('shoes',s),'shoes')
   const group=(title,keys)=>section(title,controls(keys,s),keys)
   const accent=section('Цвет акцентов',palette('accent',s),'accent')
@@ -183,11 +194,12 @@ function wardrobe(s,rack) {
       fit+section('Повседневные и спортивные',pictures(part,current,[0,1,2,3,4,5,6,7]))+
       section('Бельё',pictures(part,current,layerIds))+(rack===1?lower:upper)+shoes
   }
-  return switcher+section('Новая коллекция',pictures('outfit',current,newOutfits))+
+  const mens=section('Мужские комплекты',pictures('outfit',current,[menswearStart,menswearStart+1]))+(menswear(s)?upper+lower+shoes:'')
+  return switcher+(male(s)||menswear(s)?mens:'')+section('Новая коллекция',pictures('outfit',current,newOutfits))+
     section('Купальники',pictures('outfit',current,[8,9,10]))+
     section('Повседневные и спортивные',pictures('outfit',current,[5,6,7,11,12]))+
     section('Бельё',pictures('outfit',current,layerOutfits))+
-    section('Базовые комплекты',pictures('outfit',current,[0,1,2,3,4]))+upper+lower+shoes
+    section('Базовые комплекты',pictures('outfit',current,[0,1,2,3,4]))+(male(s)||menswear(s)?'':mens)+(menswear(s)?'':upper+lower+shoes)
 }
 function armory(s,poses=false){
   const cards=(ids)=>`<div class="tiles weapon ${poses?'armed-poses':''}">${ids.map(i=>{
@@ -208,6 +220,7 @@ function sections(groups){
     groups.map(([,html],i)=>`<div class="detail-block" data-block="${i}">${html}</div>`).join('')
 }
 function shapes(key,s){
+  if(male(s))key=key==='figure'?'maleFigure':'malePortrait'
   return `<div class="tiles shapes">${presets[key].map(({name,patch},i)=>
     `<button data-shape="${key}" data-index="${i}" aria-pressed="${Object.keys(patch).every(k=>s[k]===patch[k])}">${preview(key,i)}<i>${icon('Check')}</i><span>${name}</span></button>`).join('')}</div>`
 }
@@ -230,15 +243,30 @@ function portrait(s,group){
       controls((s.expression?'emotion ':'')+'smile mouth',s),'expression smile mouth emotion')]
   ])
 }
+function models(s){
+  const first=male(s)?5:0
+  const picker=['Женские','Мужские'].map((label,i)=>
+    `<button data-model-family="${i}" aria-pressed="${first===i*5}">${label}</button>`).join('')
+  return '<div class="model-family">'+picker+'</div>'+pictures('base',s,[first,first+1,first+2,first+3,first+4])
+}
+function agePanel(s){
+  const presets=ageSteps.map(n=>`<button data-age="${n}" aria-pressed="${ageMatches(s,n)}">${formatValue('age',n)}</button>`).join('')
+  const view='<div class="angles"><button data-age-view="face">Лицо</button><button data-age-view="profile">Профиль</button><button data-age-view="full">В полный рост</button></div>'
+  return section('Визуальный возраст',controls('age',s)+'<div class="age-steps">'+presets+'</div>'+
+    description('Возраст задаёт все четыре параметра ниже. Каждый можно изменить отдельно.'),'age '+ageChannels.join(' '))+
+    section('Детали'+view,controls(ageChannels.join(' '),s)+
+      description('В стойках с оружием и Т-позе наклон корпуса отключён.'))
+}
 function figure(s,group){
   return sections([
-    ['Образ',section('Базовая модель<button id="toPhysique">Мышцы и жир'+icon('ChevronDown')+'</button>',pictures('base',s))+
+    ['Образ',section('Базовая модель<button id="toPhysique">Мышцы и жир'+icon('ChevronDown')+'</button>',models(s))+
       section('Телосложение',shapes('figure',s))+group('Пропорции','height head shoulders legs arms')],
     ['Корпус',group('Шея и корпус'+angles(),'neckLength neckWidth torsoLength ribWidth ribDepth waist belly')+
-      group('Грудь','bustSize bustVolume bustLift bustSpacing')+group('Таз','hips gluteSize gluteVolume gluteLift')],
+      group(male(s)?'Грудные мышцы':'Грудь','bustSize bustVolume bustLift bustSpacing')+group('Таз','hips gluteSize gluteVolume gluteLift')],
     ['Руки и ноги',group('Руки','upperArm forearm')+group('Ноги','thigh calf')],
     ['Мышцы и жир',group('Мышцы','muscleVolume muscleLength')+group('Жир','fatAmount fatDistribution')+
-      section('Тон кожи',palette('skin',s),'skin')]
+      section('Тон кожи',palette('skin',s),'skin')],
+    ['Возраст',agePanel(s)]
   ])
 }
 export function panel(index,s,rack=0) {
@@ -246,7 +274,7 @@ export function panel(index,s,rack=0) {
   switch(index){
     case 0:return figure(s,group)
     case 1:return portrait(s,group)
-    case 2:return section('Причёска',pictures('hair',s))+section('Цвет волос',palette('hairColor',s))+group('Параметры волос','length volume hairMotion')
+    case 2:return section('Причёска',pictures('hair',s,male(s)?[11,12,0,1,2,3,4,5,6,7,8,9,10]:undefined))+section('Цвет волос',palette('hairColor',s))+group('Параметры волос','length volume hairMotion')
     case 3:return wardrobe(s,rack)
     case 4:return section('Аксессуары',pictures('item',s))+(s.item?section('Цвет акцента',palette('metal',s))+group('Посадка','size offset'):'')
     case 8:return armory(s)

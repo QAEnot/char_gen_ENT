@@ -38,3 +38,19 @@ export const presets={
     ['Округлая',{shoulders:48,ribDepth:58,hips:84,thigh:66,waist:49,bustSize:68,bustVolume:65,gluteVolume:67,fatAmount:64,fatDistribution:82,belly:66}]
   ])
 }
+
+// A neutral pectoral field is the men's native bind shape. Use the same
+// persisted slider keys so clips, saved poses and the sculpt tools stay shared.
+const maleBuild={...build,hips:49,waist:52,legs:50,fatDistribution:15,shoulders:55}
+presets.maleFigure=variants(maleBuild,[
+  ['Среднее',{muscleVolume:18,fatAmount:12}],
+  ['Стройное',{head:46,neckLength:63,neckWidth:40,shoulders:39,waist:37,hips:38,legs:62,ribWidth:39,thigh:39,calf:42,muscleVolume:14}],
+  ['Атлет',{head:45,shoulders:78,neckWidth:64,ribWidth:69,ribDepth:57,upperArm:73,forearm:66,muscleVolume:72,muscleLength:63,waist:40,thigh:61,calf:60,bustVolume:61}],
+  ['Мощное',{head:44,shoulders:87,neckWidth:78,neckLength:37,waist:71,ribWidth:78,ribDepth:68,legs:42,thigh:70,calf:67,upperArm:78,forearm:71,muscleVolume:64,fatAmount:42,belly:61,bustSize:60}]
+])
+presets.malePortrait=variants(outline,[
+  ['Базовое',{jaw:60,chinWidth:60,browWidth:63}],
+  ['Тонкое',{faceWidth:38,cheeks:36,faceLength:67,chinLength:59,eyeWidth:60,eyeTilt:68,browTilt:62,noseDepth:63}],
+  ['Угловатое',{faceLength:64,jaw:78,chinWidth:83,cheekbones:77,cheeks:33,eyes:28,eyeTilt:70,browWidth:90,browLevel:35,browTilt:68,noseWidth:63,noseDepth:75,mouthWidth:66}],
+  ['Мягкое',{faceWidth:60,faceLength:41,cheeks:66,jaw:51,chinWidth:54,eyes:62,eyeTilt:41,irisSize:55,browWidth:69,mouthWidth:57,lipCurve:70}]
+])

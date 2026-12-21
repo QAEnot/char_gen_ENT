@@ -1,16 +1,18 @@
 export default async function(p){
- await p.evaluate(async()=>{
+ await p.evaluate(async men=>{
   const T=await import('/node_modules/three/build/three.module.js')
   const {Character}=await import('/src/model.js')
-  const {initial}=await import('/src/data.js')
+  const {initial,malePreset}=await import('/src/data.js')
   const {sampleMotion}=await import('/src/motion.js')
   const {fencingMoves,attacks,parries,seriesClip}=await import('/src/fencing.js')
   const {exportMotion}=await import('/src/export-motion.js')
   const {GLTFLoader}=await import('/node_modules/three/examples/jsm/loaders/GLTFLoader.js')
   const c=new Character(),combo=seriesClip(['withdraw','circle','lunge','inside','thrust','highGuard'])
   const replies=parries.flatMap(a=>attacks.map(b=>seriesClip([a.id,b.id])))
-  for(const legs of [-25,125,56]){
-   const s={...initial,weapon:1,legs,arms:legs,expression:2}
+  const looks=men?[5,6,7,8,9].map(malePreset):[-25,125,56].map(legs=>({...initial,legs,arms:legs}))
+  for(const look of looks){
+   const s={...look,weapon:1,expression:2}
+   const {legs}=s
    await c.set(s)
    const {b}=c.rig.motion
    c.root.rotation.y=Math.PI
@@ -40,7 +42,7 @@ export default async function(p){
     if(max>13||slide>.006)throw Error('Joint discontinuity or foot drift '+[legs,a.id,max,slide,which].join(' '))
     if(legs===56&&!a.parts)console.log(legs,a.id,'max degrees/frame',max.toFixed(1),which,'rear foot drift mm',(slide*1000).toFixed(2))
    }
-   if(legs!==56)continue
+   if(!men&&legs!==56)continue
    const blob=await exportMotion(c,s,combo,1)
    const {scene,animations}=await new GLTFLoader().parseAsync(await blob.arrayBuffer(),'')
    const mixer=new T.AnimationMixer(scene)
@@ -58,7 +60,7 @@ export default async function(p){
      if(face.getVertexPosition(j,v()).distanceTo(preview.getVertexPosition(j,v()))>.0001)throw Error('Expression mismatch')
     }
    }
-   console.log('GLB face and blade match')
+   console.log(s.name,'GLB face and blade match')
   }
- })
+ },process.argv.includes('--men'))
 }

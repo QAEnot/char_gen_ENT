@@ -1,3 +1,4 @@
+import {agePosture} from './age'
 import {layout,shotAt} from './reel'
 import {blendSupport,footMatrix,footHeights,stanceTargets,stand,strideContacts,bakeSteps,supportReference,applySupport} from './support'
 import {rollGround,fitRoll} from './roll'
@@ -225,6 +226,7 @@ export function staticPose(b,s){
     }
     poseHands(b,s)
     b.C_Head.rotation.set(s.nod*rad,s.turn*rad,s.tilt*rad,'YXZ')
+    agePosture(b,s,'pose')
 }
 
 function primary(rig,state,id,t,score,time,attack){
@@ -275,6 +277,7 @@ function primary(rig,state,id,t,score,time,attack){
     if(!attack&&id!=='pose'&&id!=='levitate')stand(rig.motion,rig.motion.stance.targets)
   }
   if(id!=='pose'&&!attack){
+    agePosture(b,state,id)
     if(state.weapon)animateWeapon(b,state,id,t)
     launcherLean(b,state)
     b.C_Head.rotateY(state.turn*rad*.55)

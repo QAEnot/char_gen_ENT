@@ -112,14 +112,24 @@ export function pack(result,p){
     shadow:{encoding:'black_rgba8_coverage',composition:'under_color',light_ray:[.45,-1,-.25],camera_elevation_degrees:12,receiver:'horizontal_neutral_ground'}
   }
   const frame_size=[p.width,p.height]
-  const metadata={frame_size,nova:{cycle:p.cycle,start:p.start,end:p.end,protect:p.protect,clean:p.clean,stabilize:p.stabilize},renderer:'nova_webgl2',framing,fps:p.fps,clips:plan.clips,alpha_mode:colors.length?'binary':'straight',
+  const metadata={frame_size,nova:{cycle:p.cycle,start:p.start,end:p.end,protect:p.protect,clean:p.clean,stabilize:p.stabilize,tracking:p.tracking},renderer:'nova_webgl2',framing,fps:p.fps,clips:plan.clips,alpha_mode:colors.length?'binary':'straight',
     maps:Object.fromEntries(p.maps.map(k=>[k,defs[k]])),rasterizer:{version:1,method:colors.length?'visible_surface_ids':'area',regions}}
   if(colors.length){
     metadata.palette={id:'nova',schema_version:1,mode:'fixed',alpha_policy:'binary',max_colors:colors.length,
       colors:colors.map((rgb,i)=>({rgb,id:'c'+i,locked:p.locked.some(j=>p.colors[j].toLowerCase()===rgb)}))}
     metadata.pixel_finish={version:1,cluster_cleanup:p.clean,inside_outline_px:p.outline,outline_rgb:outline,
-      temporal:p.stabilize?'local_visibility_three_frame':'off',color_bands:p.bands}
-    if(p.mode==='fixed')recipe.region_ramps=Object.fromEntries(Object.entries(p.ramps).filter(([,v])=>v.length>1).map(([k,v])=>[k,v.map(i=>'c'+i)]))
+      temporal:p.stabilize?['local_visibility_three_frame','surface_three_frame','surface_and_ink'][p.tracking||0]:'off',color_bands:p.bands}
+    if(p.art){
+      metadata.nova.art=p.art
+      metadata.pixel_finish.version=2
+      metadata.pixel_finish.inside_outline_px=p.art.edge==='inside'?p.outline:0
+      metadata.pixel_finish.outline_rgb=null
+    }
+    if(p.mode==='fixed'){
+      const {metal,...ramps}=p.ramps
+      recipe.region_ramps=Object.fromEntries(Object.entries(ramps).filter(([,v])=>v.length>1).map(([k,v])=>[k,v.map(i=>'c'+i)]))
+      if(metal?.length>1)metadata.nova.metalRamp=metal
+    }
   }
   const manifest={schema_version:1,frame_size,formats,recipe,metadata,pages,frames:entries,atlas_layout:recipe.atlas_layout}
   files['sprites.json']=strToU8(JSON.stringify(manifest,null,2))

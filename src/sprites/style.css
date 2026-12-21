@@ -7,7 +7,7 @@
 #spSize,#spCounter,#spStatus{font-size:13px;font-variant-numeric:tabular-nums;color:#c7c1d9;white-space:nowrap}
 #spCounter{text-align:right;min-width:53px}
 #spStatus{text-align:center;padding:0 12px 14px;min-height:30px;white-space:normal}
-#spriteStage button,.sp-paint button{height:34px;min-width:34px;border-radius:8px;color:#c7c3d7}
+#spriteStage button:not(#spSize),.sp-paint button{height:34px;min-width:34px;border-radius:8px;color:#c7c3d7}
 #spriteStage button svg{width:17px}
 #sprites button[aria-pressed=true]{color:#e3d6ff;background-color:#473b61;border-color:#ac8bed}
 #sprites select,#sprites input[type=number]{background:#292935;border:1px solid #49475a;min-width:0;padding:7px 10px;border-radius:8px;font:600 13px 'Manrope Variable',sans-serif;color:#eeeafc}
@@ -91,7 +91,10 @@
 @media(max-width:530px){
   header #modes button svg{display:none}
   header #modes button{font-size:11px;padding:0 2px}
-  #spSize{display:none}
+  #spSize{font-size:0;min-width:26px}
+  #spSize:after{content:"1:1";font-size:11px}
+  #spSize[aria-pressed=true]:after{content:"Авто"}
+  #spriteStage .sp-tools button:not(#spSize){min-width:28px}
 }
 @media(max-width:420px){
   #modes #editor span{font-size:0}
@@ -107,3 +110,31 @@
 #spPanel #spLast,.sp-clips button{overflow-wrap:anywhere;white-space:normal;height:auto;min-height:36px}
 .sp-clips{grid-template-columns:minmax(0,1fr)}
 .sp-clips b{flex:none}
+.sp-edge{margin-top:8px}
+#spPanel [data-sp-choice=tone]{display:flex;flex-direction:column;gap:7px;min-width:80px}
+#spPanel [data-sp-choice=tone]::before{content:"";width:64px;height:7px;border-radius:4px;background:linear-gradient(to right,var(--ramp))}
+#spPanel [data-val=vivid]{--ramp:#443479 25%,#9374ef 25% 50%,#64dcc5 50% 75%,#ffe4bf 75%}
+#spPanel [data-val=sunset]{--ramp:#652e71 25%,#bd5387 25% 50%,#ff9874 50% 75%,#ffe09a 75%}
+#spPanel [data-val=moon]{--ramp:#363378 25%,#6572d8 25% 50%,#72aff4 50% 75%,#c2fff9 75%}
+.sp-material{display:grid;grid-template-columns:86px minmax(0,1fr);align-items:center;gap:8px;margin-top:8px}
+.sp-material>span{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#e3ddf2}
+.sp-material>span:before{content:"";width:10px;height:10px;border-radius:3px;background:var(--sw)}
+#spPanel .sp-material .chips{display:grid;grid-template-columns:.75fr 1fr 1.18fr}
+#spPanel .sp-material button{min-width:0;padding-inline:2px}
+#spZones[aria-pressed=true]:after{content:" · Вернуть цвет"}
+@media(max-width:395px){
+  .sp-material{grid-template-columns:1fr;gap:5px}
+}
+.sp-looks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#spPanel .sp-looks button{display:flex;align-items:center;justify-content:flex-start;gap:10px;padding:6px;border:1px solid #403d51;border-radius:10px;background:#23222f;text-align:left;color:#efecfa;min-width:0;font-size:13px;font-weight:650;line-height:1.28;white-space:normal}
+#spPanel .sp-looks button:hover{border-color:#9584bd;background:#312d41}
+#spPanel .sp-looks button[aria-pressed=true]{border-color:#bca2ff;background:#42375d}
+.sp-looks img{image-rendering:pixelated;background:#38364b;border-radius:6px;flex:none}
+.sp-looks small{display:block;color:#b9b4ce;font-size:11px;font-weight:500;margin-top:3px}
+.sp-looks [aria-pressed=true] small{color:#e0d1ff}
+.sp-strength{display:grid;grid-template-columns:auto minmax(0,1fr) 42px;gap:12px;align-items:center;margin-top:16px;font-size:13px;color:#e8e4f6}
+.sp-strength output{font-variant-numeric:tabular-nums;text-align:right;color:#cdb6ff}
+@media(max-width:440px){
+  #spPanel .sp-looks button{font-size:12px;gap:6px;padding:5px}
+  .sp-looks small{display:none}
+}

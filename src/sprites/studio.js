@@ -1,11 +1,14 @@
 import {Grid3x3,Crosshair,Play,Pause,StepBack,StepForward,Download,Maximize} from 'lucide'
 import {spritePanel,tabs,icon} from './panel.js'
-import {maps,defaults,limits,readSprites,plan} from './recipe.js'
+import {artDefaults,materialDefaults,hasMaterials,maps,defaults,limits,readSprites,plan} from './recipe.js'
+import {zoneColors} from './materials.js'
+import {put} from './color.js'
 import {generate,job} from './jobs.js'
 import {availableClips} from './capture.js'
 import {preset,readPreset,paletteSettings} from './preset.js'
 import {projectGLB} from '../glb.js'
 import {edited} from './pixels.js'
+import {transitionStats} from './temporal.js'
 
 const $=q=>document.querySelector(q)
 const button=(id,label,sym)=>`<button id="${id}" title="${label}" aria-label="${label}">${icon(sym)}</button>`
@@ -20,6 +23,11 @@ function save(blob,name){
 }
 function mapPreview(frame,layer,color){
   if(layer==='color')return color
+  if(layer==='zones'){
+    const data=new Uint8Array(color.length)
+    for(let i=0;i<frame.zones.length;i++)if(color[4*i+3])put(data,4*i,zoneColors[frame.zones[i]])
+    return data
+  }
   const b=frame.maps[layer].slice()
   for(let i=0;i<b.length;i+=4){
     if(layer!=='shadow'&&!color[i+3])b.fill(0,i,i+4)
@@ -37,7 +45,7 @@ export function setupSprites(view,say,commit,updateButtons){
   root.id='sprites'
   root.hidden=true
   root.innerHTML=`<div id="spriteStage">
-    <div class="sp-bar"><select id="spLayer" aria-label="Слой"></select><span id="spSize"></span>
+    <div class="sp-bar"><select id="spLayer" aria-label="Слой"></select><button id="spSize" title="Масштаб 1:1 или вписать в окно"></button>
       <div class="sp-tools">${button('spGrid','Пиксельная сетка',Grid3x3)}${button('spPivot','Опорная точка',Crosshair)}<button id="spMinus" title="Отдалить">−</button>${button('spFit','Вписать',Maximize)}<button id="spPlus" title="Приблизить">+</button></div></div>
     <div id="spViewport"><div id="spPaper"><canvas id="spCanvas" aria-label="Спрайт"></canvas><i></i></div></div>
     <div id="spAngles"></div>
@@ -52,7 +60,7 @@ export function setupSprites(view,say,commit,updateButtons){
   $('main').after(root)
   const canvas=$('#spCanvas'),paper=$('#spPaper'),panel=$('#spPanel'),port=$('#spViewport')
   const ctx=canvas.getContext('2d')
-  const ui={zone:'skin',brush:0,ink:'#ffffff',index:0}
+  const ui={paper:0,zone:'skin',brush:0,ink:'#ffffff',index:0}
   let source,lastSource,nativeSettings
   const modelName=()=>source?.name||view.state.name
   let p,clips,part=0,result,controller,timer,playing,stroke,zoom=0,frame=0,direction=0,clip=0,layer='color',grid=false,pivot=false
@@ -80,14 +88,22 @@ export function setupSprites(view,say,commit,updateButtons){
     paper.classList.toggle('pivot',pivot)
     $('#spGrid').setAttribute('aria-pressed',grid)
     $('#spPivot').setAttribute('aria-pressed',pivot)
+    $('#spSize').setAttribute('aria-pressed',zoom===1)
     $('#spSize').textContent=p.width+' × '+p.height+'  ·  '+Number(scale.toFixed(2))+'×'
   }
   new ResizeObserver(fit).observe(port)
   function scaleBy(n){
     zoom=n?clamp(Math.round(paper.clientWidth/p.width)+n,1,48):0
+    center()
+  }
+  function center(){
     fit()
     port.scrollLeft=(paper.clientWidth-port.clientWidth)/2
     port.scrollTop=(paper.clientHeight-port.clientHeight)/2
+  }
+  $('#spSize').onclick=()=>{
+    zoom=zoom===1?0:1
+    center()
   }
   $('#spMinus').onclick=()=>scaleBy(-1)
   $('#spPlus').onclick=()=>scaleBy(1)
@@ -98,6 +114,7 @@ export function setupSprites(view,say,commit,updateButtons){
     const f=current()
     if(!f)return
     const data=mapPreview(f,layer,edited(f,p,result.colors))
+    $('#spZones')?.setAttribute('aria-pressed',layer==='zones')
     ctx.putImageData(new ImageData(new Uint8ClampedArray(data.buffer),p.width,p.height),0,0)
     $('#spTime').value=frame
     const n=result.plan.clips[clip].frames_per_direction
@@ -109,6 +126,40 @@ export function setupSprites(view,say,commit,updateButtons){
   function stop(){
     clearTimeout(playing);playing=null
     $('#spPlay').innerHTML=icon(Play)
+  }
+  function showSeam(){
+    const button=$('#spSeam')
+    if(!button)return
+    const take=result?.plan.clips[clip],n=take?.frames_per_direction||0
+    button.disabled=running()||n<3
+    const note=$('#spSeamInfo')
+    if(n<3){
+      note.textContent='Выберите и соберите клип из трёх или более кадров.'
+      return
+    }
+    const start=index()-frame
+    const {seam,usual}=transitionStats(result.frames.slice(start,start+n).map(f=>edited(f,p,result.colors)))
+    const pct=v=>(100*v).toLocaleString('ru-RU',{maximumFractionDigits:1})+'%'
+    note.textContent=(take.loop?'Цикл':'Разовый клип · проба повтора')+' · '+result.plan.directions[direction]+'°. На стыке меняется '+pct(seam)+' пикселей фигуры, между соседними кадрами обычно '+pct(usual)+'.'
+    button.textContent='Посмотреть стык  '+n+' → 1'
+  }
+  function previewSeam(){
+    stop()
+    const n=result.plan.clips[clip].frames_per_direction
+    const span=Math.min(3,Math.floor(n/2))
+    frame=n-span
+    layer='color';$('#spLayer').value=layer
+    paint()
+    let remaining=2*span-1
+    function next(){
+      playing=setTimeout(()=>{
+        step(1)
+        if(--remaining)next()
+        else stop()
+      },Math.max(145,result.plan.frames[index()].duration_ms))
+    }
+    $('#spPlay').innerHTML=icon(Pause)
+    next()
   }
   function step(d){
     if(!result)return
@@ -138,7 +189,7 @@ export function setupSprites(view,say,commit,updateButtons){
   $('#spAngles').onclick=e=>{
     const b=e.target.closest('button')
     if(!b)return
-    direction=+b.dataset.direction
+    stop();direction=+b.dataset.direction
     transport();paint()
   }
   function transport(){
@@ -149,21 +200,27 @@ export function setupSprites(view,say,commit,updateButtons){
     $('#spAngles').innerHTML=plan?plan.directions.map((a,i)=>`<button data-direction="${i}" aria-pressed="${i===direction}">${a}°</button>`).join(''):''
     $('#spClip').replaceChildren(...(plan?.clips||[]).map(({id},i)=>new Option(clips.find(c=>c.id===id)?.label||id,i)))
     $('#spClip').value=clip
-    $('#spLayer').replaceChildren(...['color',...p.maps].map(k=>new Option(maps[k]||'Цвет',k)))
-    if(!p.maps.includes(layer))layer='color'
+    const layers=['color',...(hasMaterials(p)?['zones']:[]),...p.maps]
+    $('#spLayer').replaceChildren(...layers.map(k=>new Option(k==='zones'?'Зоны рисунка':maps[k]||'Цвет',k)))
+    if(!layers.includes(layer))layer='color'
     $('#spLayer').value=layer
+    showSeam()
     if(!result)$('#spCounter').textContent='—'
   }
   function refresh(reset=false){
+    if(!p.art&&ui.zone==='metal')ui.zone='skin'
     ui.index=clamp(ui.index,0,p.colors.length-1)
     if(result?.colors.length&&!result.colors.includes(ui.ink))ui.ink=result.colors[0]
     const scroll=panel.scrollTop
     for(const b of $('#spTabs').children)b.setAttribute('aria-pressed',+b.dataset.spriteTab===part)
     const focused=panel.contains(document.activeElement)?document.activeElement:null
-    const key=focused?.dataset.spNumber
+    const key=focused?.dataset.spNumber,slider=focused?.id==='spStrength'
     ui.external=source?.name
+    ui.zones=layer==='zones'
     ui.last=lastSource?.name
     panel.innerHTML=spritePanel(p,part,clips,result,ui)
+    showSeam()
+    if(slider)$('#spStrength')?.focus({preventScroll:true})
     if(key)panel.querySelector('[data-sp-number="'+key+'"]')?.focus({preventScroll:true})
     panel.scrollTop=reset?0:scroll
     paper.classList.toggle('drawing',part===5)
@@ -242,6 +299,7 @@ export function setupSprites(view,say,commit,updateButtons){
     try{
       const next={...p,...patch}
       if(next.style!=='pixel'||next.oversample<2)next.maps=[]
+      if(next.maps.length&&next.art?.edge==='outside')next.art={...next.art,edge:'inside'}
       if(next.mode==='limited')next.limit=Math.max(next.limit,next.colors.length)
       if(next.layout==='sequence')next.sequence=true
       const old=p
@@ -269,8 +327,14 @@ export function setupSprites(view,say,commit,updateButtons){
   panel.onkeydown=e=>{
     if(e.key==='Enter'&&e.target.dataset.spNumber)e.target.blur()
   }
+  panel.oninput=({target})=>{
+    if(target.id!=='spStrength')return
+    target.style.setProperty('--pct',target.value+'%')
+    target.nextElementSibling.value=target.value+'%'
+  }
   panel.onchange=e=>{
     const el=e.target,{spNumber:k,flag}=el.dataset
+    if(el.id==='spStrength')return change({art:{...p.art,strength:+el.value}})
     if(k){
       if(!el.value)return refresh()
       let v=clamp(Math.round(+el.value),...limits[k])
@@ -304,7 +368,7 @@ export function setupSprites(view,say,commit,updateButtons){
   function png(){
     if(!result)return say('Сначала соберите кадры')
     const f=current(),color=edited(f,p,result.colors)
-    const data=layer==='color'?color:f.maps[layer].slice()
+    const data=layer==='color'||layer==='zones'?mapPreview(f,layer,color):f.maps[layer].slice()
     if(layer!=='color'&&layer!=='shadow')for(let k=0;k<data.length;k+=4)if(!color[k+3])data.fill(0,k,k+4)
     const image=document.createElement('canvas')
     image.width=p.width;image.height=p.height
@@ -316,7 +380,39 @@ export function setupSprites(view,say,commit,updateButtons){
     const b=e.target.closest('button')
     if(!b)return
     const {resolution,spChoice:k,val,spClip:id,swatch,ramp,sample,zone,brush,ink}=b.dataset
+    if(b.id==='spSeam')return previewSeam()
+    if(b.id==='spZones'){
+      layer=layer==='zones'?'color':'zones'
+      $('#spLayer').value=layer
+      paint()
+      return
+    }
+    if(b.dataset.paper!==undefined){
+      ui.paper=+b.dataset.paper
+      paper.style.background=['','#fff2dd','#171427','#587c6c'][ui.paper]
+      return refresh()
+    }
     if(resolution){zoom=0;return change({width:+resolution,height:+resolution})}
+    if(k==='style'){
+      const style={...artDefaults,...materialDefaults,...(source?{}:{face:2,hair:1})}
+      return change({style:val==='art'?'pixel':val,art:val==='art'?p.art||style:undefined})
+    }
+    if(k==='profile'){
+      if(val===(p.art.profile||'base'))return
+      const art={...p.art}
+      if(val==='base'){
+        delete art.profile
+        delete art.strength
+      }else{
+        art.profile=val
+        art.strength=art.strength||100
+      }
+      return change({art})
+    }
+    if(['tone','blocks','edge','face','hair'].includes(k)||Object.hasOwn(materialDefaults,k)){
+      const art={...p.art,[k]:k==='tone'||k==='edge'?val:+val}
+      return change({art,outline:art.edge==='outside'?Math.min(p.outline,1):p.outline})
+    }
     if(k)return change({[k]:k==='cycle'||typeof p[k]==='string'?val:+val},!['texture','layout'].includes(k))
     if(id){
       const ids=toggle(p.clips,id)
@@ -329,7 +425,7 @@ export function setupSprites(view,say,commit,updateButtons){
     if(zone)ui.zone=zone
     if(brush!==undefined)ui.brush=+brush
     if(ink!==undefined){ui.ink=result.colors[+ink];ui.brush=0}
-    if(ramp!==undefined)return change({ramps:{...p.ramps,[ui.zone]:toggle(p.ramps[ui.zone],+ramp)}})
+    if(ramp!==undefined)return change({ramps:{...p.ramps,[ui.zone]:toggle(p.ramps[ui.zone]||[],+ramp)}})
     if(sample!==undefined){
       const c=result.colors[+sample],i=p.colors.indexOf(c)
       if(i<0&&p.colors.length>=256)return say('Палитра заполнена')
@@ -385,6 +481,9 @@ export function setupSprites(view,say,commit,updateButtons){
       if(root.hidden||source!==currentSource)return
       const next=isPreset?readPreset(data,clips,p):paletteSettings(data)
       if(isPreset){
+        // A complete classic preset must clear the previous artistic settings.
+        if(!next.art)next.art=undefined
+        if(!Object.hasOwn(next,'tracking'))next.tracking=undefined
         if(source){
           next.headScale=next.handScale=next.hipScale=100
           next.cycle??='auto'
@@ -436,7 +535,7 @@ export function setupSprites(view,say,commit,updateButtons){
   function restore(settings){
     clips=source?.clips||availableClips(view)
     const allowed=settings?.clips.filter(id=>clips.some(c=>c.id===id))||[]
-    p={...(settings||defaults),clips:allowed.length?allowed:[view.motion?.id||'Neutral']}
+    p={...(settings||{...defaults,tracking:2}),clips:allowed.length?allowed:[view.motion?.id||'Neutral']}
     invalidate()
   }
   function switchSource(next){

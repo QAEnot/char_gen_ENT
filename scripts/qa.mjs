@@ -9,17 +9,17 @@ import {bundle,saveRelease} from './release.mjs'
 
 const release=process.argv.includes('--release')
 const full=release||process.argv.includes('--full')
-const useExamples=new Set(['compatibility','release-example','sprite-example','scene-example','wardrobe-example','montage-example','interchange-demo','photo-ui','balance-ui','scene-sequence'])
+const useExamples=new Set(['drawn-ui','portrait-sprites','temporal-ui','materials-ui','profiles-ui','men-ui','compatibility','release-example','sprite-example','scene-example','wardrobe-example','montage-example','interchange-demo','photo-ui','balance-ui','scene-sequence'])
 let packaged
 const smoke=['library','compatibility','flow','release-example','benchmark','photo-ui','sprite-example','scene-example','stability']
 const more=[
-  'montage-example','wardrobe-example','portrait-ui','proportions','physique-controls','slider-ranges','hand-controls','wardrobe','underwear','atelier-ui',
+  'drawn-ui','portrait-sprites','temporal-ui','materials-ui','profiles-ui','men-ui','age-ui','montage-example','wardrobe-example','portrait-ui','proportions','physique-controls','slider-ranges','hand-controls','wardrobe','underwear','atelier-ui',
   'animation-tabs','playback','weapon-ui','armed-ui','attack-ui','attack-ui defense','attack-ui spear','attack-ui boxing',
   'attack-ui claws','attack-ui knives','ranged-ui','rig-ui','studio','balance-ui','montage-ui','sky',
   'sprite-motion','sprite-ui','interchange','interchange-demo','scene-ui','scene-sequence'
 ]
 const dev=[
-  'check-rigs','sculpt','dynamics','kinematics','detail-rig','joints','physics','balance','montage',
+  'check-rigs','men-rigs','age-rig','sculpt','dynamics','kinematics','detail-rig','joints','physics','balance','montage',
   'root-motion','roll-transition','limits','transitions','physique','bust-motion','neck','elbow','knife-grip','resources'
 ]
 const version=JSON.parse(readFileSync('package.json','utf8')).version
@@ -65,6 +65,11 @@ try{
   await group(full?[...smoke,...more]:smoke,true)
   const bundles=['sprite-example','sprite-ui','sprite-motion','interchange-demo'].map((name,i)=>
     rows.some(r=>r.name===name&&r.passed)?'/tmp/NOVA-'+['sprite-demo','sprites','armed','run-sprites'][i]+'.zip':null)
+  if(rows.some(r=>r.name==='drawn-ui'&&r.passed))bundles.push('/tmp/NOVA-drawn.zip','/tmp/NOVA-drawn-maps.zip')
+  if(rows.some(r=>r.name==='portrait-sprites'&&r.passed))bundles.push('/tmp/NOVA-anime.zip','/tmp/NOVA-anime-maps.zip')
+  if(rows.some(r=>r.name==='temporal-ui'&&r.passed))bundles.push('/tmp/NOVA-motion.zip','/tmp/NOVA-motion-maps.zip')
+  if(rows.some(r=>r.name==='materials-ui'&&r.passed))bundles.push('/tmp/NOVA-materials.zip','/tmp/NOVA-materials-maps.zip')
+  if(rows.some(r=>r.name==='profiles-ui'&&r.passed))bundles.push('/tmp/NOVA-styles.zip','/tmp/NOVA-styles-maps.zip')
   await run('sprite-data',['scripts/sprite-data.mjs',...bundles.filter(Boolean)])
   if(full){
     server=await createServer({server:{host:'127.0.0.1',port:0,open:false,hmr:false,watch:null},logLevel:'error'})

@@ -89,7 +89,12 @@ export async function exportMotion(character,state,motion,speed,travel=false){
       }
       geo.morphAttributes=active?{position:channels.map(i=>geo.morphAttributes.position[i])}:{}
       obj.geometry=geo
+      // Reindex the authored expression names along with the filtered
+      // targets. updateMorphTargets alone would replace them with numbers.
+      const names=Object.entries(obj.morphTargetDictionary)
       obj.updateMorphTargets()
+      if(active)obj.morphTargetDictionary=Object.fromEntries(names
+        .filter(([,i])=>channels.includes(i)).map(([key,i])=>[key,channels.indexOf(i)]))
       if(active){
         obj.name='NOVA_Face_'+face.children.indexOf(obj)
         const samples=times.flatMap((_,j)=>channels.map(i=>weights[j*9+i]))

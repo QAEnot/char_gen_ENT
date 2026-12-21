@@ -9,7 +9,7 @@ self.onmessage=async({data:{action,payload}})=>{
     if(action==='finish'){
       const {p,plan,regions,materials}=init
       const result=await finish(raw,p,plan,regions)
-      const transfer=result.frames.flatMap(f=>[f.data.buffer,...Object.values(f.maps).map(m=>m.buffer)])
+      const transfer=result.frames.flatMap(f=>[f.data.buffer,...(f.zones?[f.zones.buffer]:[]),...Object.values(f.maps).map(m=>m.buffer)])
       self.postMessage({...result,plan,regions,materials,framing:payload},transfer)
       return
     }

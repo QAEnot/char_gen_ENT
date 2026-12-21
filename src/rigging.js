@@ -17,6 +17,42 @@ function joint(parent,name,x,y,z){
   return bone
 }
 
+// Native men's meshes have no secondary chest weights. Split a small
+// portion of the upper chest influence on the front of each pectoral.
+export function bindPectorals(scene,mesh){
+  const upper=scene.getObjectByName('J_Bip_C_UpperChest')
+  const {bones,boneInverses}=mesh.skeleton
+  const indices=[]
+  for(const [side,k] of sides){
+    const first=joint(upper,'J_Sec_'+side+'_Bust1',k*.061,.018,-.054)
+    const second=joint(first,'J_Sec_'+side+'_Bust2',0,-.013,-.035)
+    indices.push(bones.length+1)
+    for(const bone of [first,second]){
+      bone.userData.rest=bone.position.clone()
+      bone.updateWorldMatrix(true,false)
+      bones.push(bone)
+      boneInverses.push(bone.matrixWorld.clone().invert())
+    }
+  }
+  const {position,skinWeight,skinIndex}=mesh.geometry.attributes
+  const center=upper.getWorldPosition(new Vector3()),driver=bones.indexOf(upper)
+  for(let i=0;i<position.count;i++){
+    const x=position.getX(i)-center.x,y=position.getY(i)-center.y,z=position.getZ(i)-center.z
+    const weight=.52*smoothstep(-z,.035,.092)*(1-smoothstep(Math.abs(y-.009),.02,.105))*
+      (1-smoothstep(Math.abs(x),.086,.16))*smoothstep(Math.abs(x),0,.035)
+    if(weight<.001)continue
+    let slot=-1,src=-1
+    for(let j=4*i;j<4*i+4;j++){
+      if(!skinWeight.array[j])slot=j
+      else if(skinIndex.array[j]===driver)src=j
+    }
+    if(src<0||slot<0)continue
+    skinIndex.array[slot]=indices[+(x>0)]
+    skinWeight.array[slot]=skinWeight.array[src]*weight
+    skinWeight.array[src]-=skinWeight.array[slot]
+  }
+}
+
 export function detailBody(rig,b){
   const hips=b.C_Hips, meshes=rig.body.children
   const {bones,boneInverses}=meshes[0].skeleton

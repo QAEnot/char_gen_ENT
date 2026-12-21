@@ -1,3 +1,4 @@
+import {matureFace} from './age'
 import {MathUtils} from 'three'
 import {faceDetails} from './details'
 import {makeup,tint} from './tint'
@@ -9,7 +10,7 @@ const scale=v=>(v-50)/50
 
 // Work in millimetres around the head joint. Continuous fields move the
 // lips, eye sockets, lashes and whites together, including at the midline.
-function deform(pivot,d,eye,brow,brows){
+function deform(pivot,d,eye,brow,brows,maturity){
   return (src,i,offset,out)=>{
     const x=1000*(src[i]+(offset?.[i]||0)-pivot.x)
     const y=1000*(src[i+1]+(offset?.[i+1]||0)-pivot.y)
@@ -37,7 +38,14 @@ function deform(pivot,d,eye,brow,brows){
     dy+=socket*(7*d.eyeLevel+.21*(u-eye.x)*d.eyeTilt)+4.8*d.noseLevel*nose+
       (5*d.mouthLevel+4*d.lipCurve*step(u,1,24))*lips
     if(brows[i/3])dy+=9*d.browLevel+.25*d.browTilt*(u-brow.x)+.33*d.browWidth*(y-brow.y)
-    const dz=-5.4*d.noseDepth*nose-6*d.cheeks*cheek-2*d.cheekbones*cheek
+    let dz=-5.4*d.noseDepth*nose-6*d.cheeks*cheek-2*d.cheekbones*cheek
+    if(maturity>0){
+      // Soft tissue drops below the cheekbone and along the lower jaw.
+      const fold=bell((u-42)/22)*bell((y-1)/22)*front
+      dx+=side*2.7*fold*maturity
+      dy-=maturity*(4.6*cheek+4.4*fold)
+      dz+=maturity*(1.9*cheek-3*fold)
+    }
     const rim=d.earSize*ear
     out[i]=(join*dx+side*(u-87)*.24*rim)*.001
     out[i+1]=(join*dy+.25*(y-36)*rim)*.001
@@ -72,18 +80,19 @@ export function sculptFace(face,pivot){
     return {attr,base,indices}
   })
   const delta=new Float64Array(source.length),target=new Float64Array(source.length)
-  let last=keys.map(()=>50).join(),look='50,0,0'
+  let last='',look='50,0,0'
   return s=>{
-    const shape=keys.map(k=>s[k]).join()
+    const shape=keys.map(k=>s[k]).join()+','+s.faceAge
     if(last!==shape){
       const d=Object.fromEntries(keys.map(k=>[k,scale(s[k])]))
+      const maturity=matureFace(d,s.faceAge)
       // Reserve cheek and eyelid clearance when several controls pull
       // the same region simultaneously at the ends of their ranges.
       const stress=Math.max(1,(Math.abs(d.eyes)+Math.abs(d.eyeTilt)+Math.abs(d.eyeWidth)+Math.abs(d.eyeLevel))/3.35)
       d.eyeTilt/=stress;d.eyeWidth/=stress;d.eyeLevel/=stress
       const chinLoad=Math.max(1,Math.abs(d.chinLength+d.faceLength)/1.65)
       d.chinLength/=chinLoad;d.faceLength/=chinLoad
-      const field=deform(pivot,d,eye,brow,brows)
+      const field=deform(pivot,d,eye,brow,brows,maturity)
       for(let i=0;i<source.length;i+=3)field(source,i,null,delta)
       for(let i=0;i<source.length;i++)position.array[i]=source[i]+delta[i]
       position.needsUpdate=true
@@ -99,9 +108,10 @@ export function sculptFace(face,pivot){
       for(const m of face.children)m.geometry.dispose()
       last=shape
     }
-    const gaze=[s.irisSize,s.lookX,s.lookY].join()
+    const irisAge=(s.faceAge??25)-25
+    const gaze=[s.irisSize,s.lookX,s.lookY,irisAge].join()
     if(look!==gaze){
-      const size=1+.205*scale(s.irisSize)
+      const size=1+.205*scale(s.irisSize)-(irisAge<0?.009:.0018)*irisAge
       for(const i of irises){
         const u=tex[i*2],v=tex[i*2+1],cx=u<.5?.25:.75
         uv.setXY(i,cx+(u-cx-.00059*s.lookX)/size,.5+(v-.5+.0009*s.lookY)/size)
@@ -109,6 +119,9 @@ export function sculptFace(face,pivot){
       uv.needsUpdate=true
       look=gaze
     }
+    const eyebrow=find('FaceBrow').material
+    eyebrow.color.copy(eyebrow.userData.original)
+    if(s.grayHair)eyebrow.color.lerp({r:.49,g:.46,b:.53},s.grayHair*.0075)
     skin.material.color.set(s.skin)
     makeup(skin.material,s)
     tint(iris.material,s.iris,'iris',s.splitIris?s.irisRight:s.iris)

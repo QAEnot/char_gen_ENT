@@ -1,4 +1,11 @@
+import {amount,profiles} from './profiles.js'
+
 export const maps={surface_id:'Поверхности',depth:'Глубина',normal:'Нормали',material_id:'Материалы',emission:'Свечение',shadow:'Тень'}
+// Optional so old projects and T069 presets retain their exact structure.
+export const artDefaults={tone:'vivid',blocks:1,edge:'inside'}
+export const materialDefaults={fabric:1,metal:1,skin:1}
+export const hasMaterials=p=>!!(p.art&&(p.art.fabric||p.art.skin||p.art.metal||p.mode==='fixed'&&p.ramps.metal?.length>=2))
+export const needsNormals=p=>hasMaterials(p)||amount(p.art)>0
 export const defaults={
   width:96,height:96,fps:12,directions:1,angle:0,oversample:3,style:'pixel',outline:1,protect:true,
   headScale:100,handScale:100,hipScale:100,stabilize:true,clean:true,bands:false,mode:'automatic',limit:32,colors:['#211c38','#403c68','#7362ad','#ad97e9','#dad0ff','#feecdb','#f3b39c','#a86579','#5ff5ed','#319bb9','#e04569','#ffffff'],
@@ -21,6 +28,29 @@ export function readSprites(input){
   }
   ensure(p.start<p.end&&list(p.clips,8,id=>typeof id==='string'&&/^[\w.:+-]{1,120}$/.test(id)))
   ensure(list(p.maps,6,k=>Object.hasOwn(maps,k))&&(!p.maps.length||p.style==='pixel'&&p.oversample>=2))
+  if(input.tracking!==undefined){
+    ensure([0,1,2].includes(input.tracking))
+    p.tracking=input.tracking
+  }
+  if(input.art!=null){
+    const {tone,blocks,edge}=input.art
+    ensure(p.style==='pixel'&&['vivid','sunset','moon'].includes(tone)&&[0,1,2].includes(blocks))
+    ensure(edge==='inside'||edge==='outside'&&!p.maps.length&&p.outline<=1)
+    p.art={tone,blocks,edge}
+    if(input.art.profile!==undefined){
+      const {profile,strength}=input.art
+      ensure(typeof profile==='string'&&Object.hasOwn(profiles,profile))
+      p.art.profile=profile
+      if(strength!==undefined){
+        ensure(Number.isInteger(strength)&&strength>=0&&strength<=100)
+        p.art.strength=strength
+      }
+    }else ensure(input.art.strength===undefined)
+    for(const k of ['face','hair',...Object.keys(materialDefaults)])if(input.art[k]!==undefined){
+      ensure([0,1,2].includes(input.art[k]))
+      p.art[k]=input.art[k]
+    }
+  }
   ensure(Array.isArray(p.colors)&&p.colors.length>0&&p.colors.length<=256&&p.colors.every(asColor))
   const valid=i=>Number.isInteger(i)&&i>=0&&i<p.colors.length
   ensure(list(p.locked,p.limit,valid))
@@ -29,6 +59,10 @@ export function readSprites(input){
     ensure(list(ids,256,valid))
     return [k,ids]
   }))
+  if(input.ramps?.metal!==undefined){
+    ensure(list(input.ramps.metal,256,valid))
+    p.ramps.metal=input.ramps.metal
+  }
   const patches={}
   let cells=0
   ensure(typeof p.patches==='object'&&!Array.isArray(p.patches))
@@ -67,7 +101,8 @@ export function plan(p,available){
       frames.push({clip:id,direction_deg,frame_index,sample_time_seconds:start+t,duration_ms:1000*(duration||1/p.fps),progress:c.duration?(start+t)/c.duration:0})
     }
     const total=pixels*frames.length
-    if(frames.length>4096||total>16*1024**2||total*p.oversample**2>128*1024**2||total*(16+4*p.maps.length)>256*1024**2)
+    const bytes=16+4*p.maps.length+(p.style==='pixel'&&p.tracking&&p.stabilize?5:0)+(needsNormals(p)?3:0)
+    if(frames.length>4096||total>16*1024**2||total*p.oversample**2>128*1024**2||total*bytes>256*1024**2)
       throw Error('Слишком много кадров. Уменьшите FPS, размер, сглаживание или число направлений.')
   }
   return {frames,clips,directions,pivot:[Math.round(p.width*.5),Math.round(p.height*.86)]}

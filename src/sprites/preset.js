@@ -40,12 +40,13 @@ export function readPreset(data,clips,previous){
     style:r.style,outline:r.outline_width,bands:r.color_bands,texture:r.texture_size,maps:r.maps||[],clips:r.clips,
     headScale:size(shape.head_size,15,60),handScale:size(shape.hand_size,15,45),hipScale:size(shape.hip_width,15,15),
     layout:!r.formats.includes('png_grid')?'sequence':r.atlas_layout==='trimmed'?'trimmed':'grid',sequence:r.formats.includes('png_sequence'),
-    cycle:m?.nova?.cycle,start:m?.nova?.start,end:m?.nova?.end,protect:m?.nova?.protect,clean:m?.nova?.clean,stabilize:m?.nova?.stabilize}
+    art:m?.nova?.art,cycle:m?.nova?.cycle,start:m?.nova?.start,end:m?.nova?.end,protect:m?.nova?.protect,clean:m?.nova?.clean,stabilize:m?.nova?.stabilize,tracking:m?.nova?.tracking}
   if(fixed)Object.assign(s,paletteSettings(fixed))
   else for(const key of ['mode','limit','colors','locked','ramps'])s[key]=previous[key]
   if(r.region_ramps){
     const ids=fixed?.colors.map(c=>c.id)??s.colors.map((_,i)=>'c'+i)
     s.ramps=Object.fromEntries(Object.keys(defaults.ramps).map(k=>[k,(r.region_ramps[k]||[]).map(id=>ids.indexOf(id))]))
   }
+  if(m?.nova?.metalRamp!==undefined)s.ramps={...s.ramps,metal:m.nova.metalRamp}
   return checked(s,m?.clips)
 }

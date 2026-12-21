@@ -1,0 +1,482 @@
+[
+  {
+    "key": "walk",
+    "n": 48,
+    "count": 14,
+    "stats": [
+      {
+        "bounce": 341,
+        "matched": 3549,
+        "corrected": 0,
+        "trimmed": 0,
+        "seam": 0.8290322580645161,
+        "usual": 0.6262975778546713
+      },
+      {
+        "bounce": 341,
+        "matched": 3549,
+        "corrected": 0,
+        "trimmed": 0,
+        "seam": 0.8290322580645161,
+        "usual": 0.6262975778546713
+      },
+      {
+        "bounce": 279,
+        "matched": 3549,
+        "corrected": 60,
+        "trimmed": 0,
+        "seam": 0.8354838709677419,
+        "usual": 0.6035087719298246
+      },
+      {
+        "bounce": 101,
+        "matched": 3549,
+        "corrected": 274,
+        "trimmed": 0,
+        "seam": 0.8032258064516129,
+        "usual": 0.5508771929824562
+      }
+    ],
+    "angle": 0
+  },
+  {
+    "key": "walk",
+    "n": 96,
+    "count": 14,
+    "stats": [
+      {
+        "bounce": 1593,
+        "matched": 14379,
+        "corrected": 0,
+        "trimmed": 0,
+        "seam": 0.8397790055248618,
+        "usual": 0.6258680555555556
+      },
+      {
+        "bounce": 1593,
+        "matched": 14379,
+        "corrected": 0,
+        "trimmed": 0,
+        "seam": 0.8397790055248618,
+        "usual": 0.6258680555555556
+      },
+      {
+        "bounce": 921,
+        "matched": 14379,
+        "corrected": 715,
+        "trimmed": 0,
+        "seam": 0.8453038674033149,
+        "usual": 0.6293402777777778
+      },
+      {
+        "bounce": 519,
+        "matched": 14379,
+        "corrected": 1174,
+        "trimmed": 0,
+        "seam": 0.8453038674033149,
+        "usual": 0.6241319444444444
+      }
+    ],
+    "angle": 0
+  },
+  {
+    "key": "walk",
+    "n": 160,
+    "count": 14,
+    "stats": [
+      {
+        "bounce": 3324,
+        "matched": 39843,
+        "corrected": 0,
+        "trimmed": 0,
+        "seam": 0.8413871517907903,
+        "usual": 0.6351102941176471
+      },
+      {
+        "bounce": 3324,
+        "matched": 39843,
+        "corrected": 1,
+        "trimmed": 0,
+        "seam": 0.8411028993746447,
+        "usual": 0.6351102941176471
+      },
+      {
+        "bounce": 1720,
+        "matched": 39843,
+        "corrected": 1743,
+        "trimmed": 0,
+        "seam": 0.8351335986355884,
+        "usual": 0.6271446078431373
+      },
+      {
+        "bounce": 1038,
+        "matched": 39843,
+        "corrected": 2513,
+        "trimmed": 0,
+        "seam": 0.832291074474133,
+        "usual": 0.6237745098039216
+      }
+    ],
+    "angle": 0
+  },
+  {
+    "key": "run",
+    "n": 48,
+    "count": 10,
+    "stats": [
+      {
+        "bounce": 258,
+        "matched": 2371,
+        "corrected": 0,
+        "trimmed": 0,
+        "seam": 0.4875444839857651,
+        "usual": 0.7402985074626866
+      },
+      {
+        "bounce": 258,
+        "matched": 2371,
+        "corrected": 0,
+        "trimmed": 0,
+        "seam": 0.4875444839857651,
+        "usual": 0.7402985074626866
+      },
+      {
+        "bounce": 211,
+        "matched": 2371,
+        "corrected": 45,
+        "trimmed": 0,
+        "seam": 0.4697508896797153,
+        "usual": 0.7283582089552239
+      },
+      {
+        "bounce": 101,
+        "matched": 2371,
+        "corrected": 164,
+        "trimmed": 0,
+        "seam": 0.4128113879003559,
+        "usual": 0.7194029850746269
+      }
+    ],
+    "angle": 60
+  },
+  {
+    "key": "run",
+    "n": 96,
+    "count": 10,
+    "stats": [
+      {
+        "bounce": 798,
+        "matched": 9666,
+        "corrected": 0,
+        "trimmed": 0,
+        "seam": 0.45183887915936954,
+        "usual": 0.7710583153347732
+      },
+      {
+        "bounce": 798,
+        "matched": 9666,
+        "corrected": 0,
+        "trimmed": 0,
+        "seam": 0.45183887915936954,
+        "usual": 0.7710583153347732
+      },
+      {
+        "bounce": 491,
+        "matched": 9666,
+        "corrected": 328,
+        "trimmed": 0,
+        "seam": 0.4124343257443082,
+        "usual": 0.7530597552195825
+      },
+      {
+        "bounce": 293,
+        "matched": 9666,
+        "corrected": 539,
+        "trimmed": 0,
+        "seam": 0.3975481611208406,
+        "usual": 0.7494600431965442
+      }
+    ],
+    "angle": 60
+  },
+  {
+    "key": "run",
+    "n": 160,
+    "count": 10,
+    "stats": [
+      {
+        "bounce": 1956,
+        "matched": 26367,
+        "corrected": 0,
+        "trimmed": 0,
+        "seam": 0.4589493551431268,
+        "usual": 0.7785565939771547
+      },
+      {
+        "bounce": 1956,
+        "matched": 26367,
+        "corrected": 0,
+        "trimmed": 0,
+        "seam": 0.4589493551431268,
+        "usual": 0.7785565939771547
+      },
+      {
+        "bounce": 965,
+        "matched": 26367,
+        "corrected": 1080,
+        "trimmed": 0,
+        "seam": 0.43315508021390375,
+        "usual": 0.7694704049844237
+      },
+      {
+        "bounce": 567,
+        "matched": 26367,
+        "corrected": 1525,
+        "trimmed": 0,
+        "seam": 0.423718150361749,
+        "usual": 0.7666147455867082
+      }
+    ],
+    "angle": 60
+  },
+  {
+    "key": "dance",
+    "n": 48,
+    "count": 47,
+    "stats": [
+      {
+        "bounce": 1337,
+        "matched": 11594,
+        "corrected": 0,
+        "trimmed": 0,
+        "seam": 0.08921933085501858,
+        "usual": 0.6363743350750836
+      },
+      {
+        "bounce": 1337,
+        "matched": 11594,
+        "corrected": 0,
+        "trimmed": 0,
+        "seam": 0.08921933085501858,
+        "usual": 0.6363743350750836
+      },
+      {
+        "bounce": 1054,
+        "matched": 11594,
+        "corrected": 282,
+        "trimmed": 0,
+        "seam": 0.08178438661710037,
+        "usual": 0.6085168730503828
+      },
+      {
+        "bounce": 385,
+        "matched": 11594,
+        "corrected": 1074,
+        "trimmed": 0,
+        "seam": 0.048327137546468404,
+        "usual": 0.5559552266249885
+      }
+    ],
+    "angle": 15
+  },
+  {
+    "key": "dance",
+    "n": 96,
+    "count": 47,
+    "stats": [
+      {
+        "bounce": 4568,
+        "matched": 46979,
+        "corrected": 0,
+        "trimmed": 0,
+        "seam": 0.1150278293135436,
+        "usual": 0.671803773055614
+      },
+      {
+        "bounce": 4568,
+        "matched": 46979,
+        "corrected": 0,
+        "trimmed": 0,
+        "seam": 0.1150278293135436,
+        "usual": 0.671803773055614
+      },
+      {
+        "bounce": 2652,
+        "matched": 46979,
+        "corrected": 1996,
+        "trimmed": 0,
+        "seam": 0.09276437847866419,
+        "usual": 0.6621108372519495
+      },
+      {
+        "bounce": 1319,
+        "matched": 46979,
+        "corrected": 3526,
+        "trimmed": 0,
+        "seam": 0.07699443413729128,
+        "usual": 0.6482363583731365
+      }
+    ],
+    "angle": 15
+  },
+  {
+    "key": "dance",
+    "n": 160,
+    "count": 47,
+    "stats": [
+      {
+        "bounce": 11030,
+        "matched": 129912,
+        "corrected": 0,
+        "trimmed": 0,
+        "seam": 0.11800201139792156,
+        "usual": 0.6744025606970552
+      },
+      {
+        "bounce": 11030,
+        "matched": 129912,
+        "corrected": 0,
+        "trimmed": 0,
+        "seam": 0.11800201139792156,
+        "usual": 0.6744025606970552
+      },
+      {
+        "bounce": 5296,
+        "matched": 129912,
+        "corrected": 6159,
+        "trimmed": 0,
+        "seam": 0.0992289641300704,
+        "usual": 0.6628222395322139
+      },
+      {
+        "bounce": 3091,
+        "matched": 129912,
+        "corrected": 8764,
+        "trimmed": 0,
+        "seam": 0.08313778075762655,
+        "usual": 0.661289847816149
+      }
+    ],
+    "angle": 15
+  },
+  {
+    "key": "lunge",
+    "n": 48,
+    "count": 17,
+    "stats": [
+      {
+        "bounce": 91,
+        "matched": 802,
+        "corrected": 0,
+        "trimmed": 0,
+        "seam": 0,
+        "usual": 0.7307146908678389
+      },
+      {
+        "bounce": 91,
+        "matched": 802,
+        "corrected": 0,
+        "trimmed": 0,
+        "seam": 0,
+        "usual": 0.7307146908678389
+      },
+      {
+        "bounce": 87,
+        "matched": 802,
+        "corrected": 7,
+        "trimmed": 0,
+        "seam": 0,
+        "usual": 0.7304310833806013
+      },
+      {
+        "bounce": 24,
+        "matched": 802,
+        "corrected": 97,
+        "trimmed": 35,
+        "seam": 0,
+        "usual": 0.6633199464524766
+      }
+    ],
+    "angle": -90
+  },
+  {
+    "key": "lunge",
+    "n": 96,
+    "count": 17,
+    "stats": [
+      {
+        "bounce": 311,
+        "matched": 3209,
+        "corrected": 0,
+        "trimmed": 0,
+        "seam": 0,
+        "usual": 0.7152412280701754
+      },
+      {
+        "bounce": 311,
+        "matched": 3209,
+        "corrected": 0,
+        "trimmed": 0,
+        "seam": 0,
+        "usual": 0.7152412280701754
+      },
+      {
+        "bounce": 242,
+        "matched": 3209,
+        "corrected": 82,
+        "trimmed": 0,
+        "seam": 0,
+        "usual": 0.7152412280701754
+      },
+      {
+        "bounce": 101,
+        "matched": 3209,
+        "corrected": 290,
+        "trimmed": 108,
+        "seam": 0,
+        "usual": 0.6890501896702655
+      }
+    ],
+    "angle": -90
+  },
+  {
+    "key": "lunge",
+    "n": 160,
+    "count": 17,
+    "stats": [
+      {
+        "bounce": 910,
+        "matched": 8821,
+        "corrected": 0,
+        "trimmed": 0,
+        "seam": 0,
+        "usual": 0.7516903034300791
+      },
+      {
+        "bounce": 910,
+        "matched": 8821,
+        "corrected": 0,
+        "trimmed": 0,
+        "seam": 0,
+        "usual": 0.7516903034300791
+      },
+      {
+        "bounce": 608,
+        "matched": 8821,
+        "corrected": 353,
+        "trimmed": 0,
+        "seam": 0,
+        "usual": 0.7439478891820581
+      },
+      {
+        "bounce": 296,
+        "matched": 8821,
+        "corrected": 780,
+        "trimmed": 258,
+        "seam": 0,
+        "usual": 0.7403792315751507
+      }
+    ],
+    "angle": -90
+  }
+]
